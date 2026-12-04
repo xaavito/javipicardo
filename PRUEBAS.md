@@ -1113,7 +1113,9 @@ mandado audio.
 > una compuerta que el ruido del combate dejó abierta 12 s, cortando la
 > orden siguiente. Se subió `UMBRAL_VOZ` a 0.04 (el ruido llegaba a 0.036) y
 > se bajó `MAX_ABIERTA_SEG` a 6 s. Repetir: órdenes seguidas en combate,
-> mirar `grabaciones\registro.txt` y que ningún archivo dure más de ~7.5 s.
+> mirar `grabaciones\registro.txt` y que ningún archivo dure más de ~8 s.
+> Segunda vuelta (17:32): el tope funcionó, ninguna orden pisada; en 3 de 20
+> el nombre caía al borde del pre-roll, así que `PRE_ROLL_SEG` pasó a 2.0 s.
 
 #### Paso 2 · El circuito completo (juego abierto)
 

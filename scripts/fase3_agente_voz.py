@@ -96,7 +96,8 @@ GRAMATICA_VOSK = False
 
 UMBRAL_VOZ = 0.04           # RMS (0-1). 04/12: el ruido con el juego llega a
                             # 0.036; con 0.015 la compuerta no cerraba nunca
-PRE_ROLL_SEG = 1.5          # audio previo que se manda al abrir
+PRE_ROLL_SEG = 2.0          # audio previo que se manda al abrir. 04/12: con
+                            # 1.5 s Vosk a veces tardaba y se comia el nombre
 COLA_SILENCIO_SEG = 1.2     # sigue abierta tras dejar de hablar: el VAD del
                             # server necesita ese silencio para cerrar el turno
 MAX_ABIERTA_SEG = 6.0       # 04/12: con 12 s el ruido del combate la tenia
