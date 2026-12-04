@@ -1108,6 +1108,13 @@ mandado audio.
 - [ ] Si no abre nunca: probar `--dispositivo N` (ver `probar_microfono.py`) o
       bajar `UMBRAL_VOZ`. Si abre con charla: anotar con qué palabra.
 
+> **04/12 — grabaciones revisadas (20 órdenes):** el audio llega entero, con
+> la orden completa y el nombre adentro del pre-roll. Lo único que falló fue
+> una compuerta que el ruido del combate dejó abierta 12 s, cortando la
+> orden siguiente. Se subió `UMBRAL_VOZ` a 0.04 (el ruido llegaba a 0.036) y
+> se bajó `MAX_ABIERTA_SEG` a 6 s. Repetir: órdenes seguidas en combate,
+> mirar `grabaciones\registro.txt` y que ningún archivo dure más de ~7.5 s.
+
 #### Paso 2 · El circuito completo (juego abierto)
 
 ```
