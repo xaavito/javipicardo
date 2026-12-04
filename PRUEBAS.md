@@ -1116,6 +1116,11 @@ mandado audio.
 > mirar `grabaciones\registro.txt` y que ningún archivo dure más de ~8 s.
 > Segunda vuelta (17:32): el tope funcionó, ninguna orden pisada; en 3 de 20
 > el nombre caía al borde del pre-roll, así que `PRE_ROLL_SEG` pasó a 2.0 s.
+> Tercera vuelta (17:54, mic más bajo): la voz llegaba a 0.05-0.09 y el umbral
+> fijo de 0.04 cerraba en la pausa después de "computadora" (9 de 31 cortadas
+> a los 3.2 s). Ahora el umbral es 3× el ruido medido, y la compuerta no
+> cierra por silencio antes de 2.5 s. La consola avisa `muda` (habla el
+> oficial: lo que digas se pierde) y `lista` (ya se puede hablar).
 
 #### Paso 2 · El circuito completo (juego abierto)
 

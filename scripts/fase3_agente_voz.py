@@ -94,12 +94,17 @@ RUTA_MODELO_VOSK = os.path.join(config.RAIZ, "models", "vosk-model-small-es-0.42
 # En modo libre abrio con las 4 ordenes con rol y con ninguna charla.
 GRAMATICA_VOSK = False
 
-UMBRAL_VOZ = 0.04           # RMS (0-1). 04/12: el ruido con el juego llega a
-                            # 0.036; con 0.015 la compuerta no cerraba nunca
+# Umbral de voz relativo al ruido (FACTOR x piso medido con la compuerta
+# cerrada), nunca menos que UMBRAL_VOZ. 04/12: un fijo no sirve, el nivel
+# cambia con el volumen del mic y el ruido del juego
+UMBRAL_VOZ = 0.012          # RMS (0-1), minimo
+FACTOR_SOBRE_RUIDO = 3.0
+VENTANA_RUIDO_SEG = 3.0
 PRE_ROLL_SEG = 2.0          # audio previo que se manda al abrir. 04/12: con
                             # 1.5 s Vosk a veces tardaba y se comia el nombre
 COLA_SILENCIO_SEG = 1.2     # sigue abierta tras dejar de hablar: el VAD del
                             # server necesita ese silencio para cerrar el turno
+MIN_ABIERTA_SEG = 2.5       # tras el nombre: la pausa "computadora, ..." no cierra
 MAX_ABIERTA_SEG = 6.0       # 04/12: con 12 s el ruido del combate la tenia
                             # abierta y cortaba la orden siguiente
 MARGEN_ANTI_ECO = 0.4
@@ -209,9 +214,13 @@ class Compuerta:
         self.reloj = reloj
         seg_bloque = BLOQUE / SAMPLE_RATE
         self._pre = collections.deque(maxlen=int(PRE_ROLL_SEG / seg_bloque))
+        self._niveles = collections.deque(
+            maxlen=int(VENTANA_RUIDO_SEG / seg_bloque))
+        self.umbral = UMBRAL_VOZ
         self._abierta_desde = None
         self._ultima_voz = 0.0
         self.mudo_hasta = 0.0
+        self._muda = False
         self.segundos_enviados = 0.0
         self.aperturas = 0
 
@@ -224,11 +233,20 @@ class Compuerta:
         self.aperturas += 1
         print(f"  [compuerta] abre ({motivo})")
 
-    def _cerrar(self):
+    def _cerrar(self, motivo=None):
+        if motivo:
+            print(f"  [compuerta] cierra ({motivo})")
         self._abierta_desde = None
         self._pre.clear()
         if self.detector is not None:
             self.detector.reiniciar()
+
+    def _medir_ruido(self):
+        if len(self._niveles) < self._niveles.maxlen // 2:
+            return
+        niveles = sorted(self._niveles)
+        piso = niveles[len(niveles) // 5]
+        self.umbral = max(UMBRAL_VOZ, piso * FACTOR_SOBRE_RUIDO)
 
     def procesar(self, pcm16, rms):
         """Devuelve la lista de bloques a mandar (vacia si esta cerrada)."""
@@ -236,7 +254,13 @@ class Compuerta:
         if ahora < self.mudo_hasta:
             if self.abierta:
                 self._cerrar()
+            if not self._muda:
+                self._muda = True
+                print("  [compuerta] muda: habla el oficial, esperá")
             return []
+        if self._muda:
+            self._muda = False
+            print("  [compuerta] lista: ya podés dar otra orden")
 
         if self.modo == "abierta":
             self.segundos_enviados += BLOQUE / SAMPLE_RATE
@@ -244,8 +268,10 @@ class Compuerta:
 
         if not self.abierta:
             self._pre.append(pcm16)
+            self._niveles.append(rms)
+            self._medir_ruido()
             if self.modo == "energia":
-                disparo = "voz" if rms >= UMBRAL_VOZ else None
+                disparo = "voz" if rms >= self.umbral else None
             else:
                 disparo = self.detector.escuchar(pcm16)
             if disparo is None:
@@ -256,11 +282,12 @@ class Compuerta:
             self.segundos_enviados += len(salida) * BLOQUE / SAMPLE_RATE
             return salida
 
-        if rms >= UMBRAL_VOZ:
+        if rms >= self.umbral:
             self._ultima_voz = ahora
-        if (ahora - self._ultima_voz > COLA_SILENCIO_SEG
-                or ahora - self._abierta_desde > MAX_ABIERTA_SEG):
-            self._cerrar()
+        silencio = (ahora - self._abierta_desde > MIN_ABIERTA_SEG
+                    and ahora - self._ultima_voz > COLA_SILENCIO_SEG)
+        if silencio or ahora - self._abierta_desde > MAX_ABIERTA_SEG:
+            self._cerrar("silencio" if silencio else "tope de tiempo")
             return []
         self.segundos_enviados += BLOQUE / SAMPLE_RATE
         return [pcm16]
@@ -651,6 +678,10 @@ def self_test():
     chequear(len(enviados) == int(PRE_ROLL_SEG / 0.02),
              f"palabra clave: abre y manda {PRE_ROLL_SEG}s de pre-roll")
     for _ in range(int(COLA_SILENCIO_SEG / 0.02) + 5):
+        reloj[0] += 0.02
+        comp.procesar(b"x", 0.0)
+    chequear(comp.abierta, "la pausa despues del nombre no cierra")
+    for _ in range(int(MIN_ABIERTA_SEG / 0.02) + 5):
         reloj[0] += 0.02
         comp.procesar(b"x", 0.0)
     chequear(not comp.abierta, "tras el silencio vuelve a cerrar")
