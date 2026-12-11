@@ -145,6 +145,8 @@ OFICIAL_POR_COMBO = {
     "sobrecargar_armas": "armas",
     "armas_carga_normal": "armas",
     "ubicar_enemigo": "armas",
+    "fuego_repetido": "armas",
+    "alto_el_fuego": "armas",
 }
 
 

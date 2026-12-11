@@ -69,6 +69,7 @@ se aborda en la Fase 3 del roadmap (OCR del HUD o calibracion manual por nave).
 import re
 import unicodedata
 import time
+import threading
 import ctypes
 
 import pydirectinput
@@ -799,6 +800,32 @@ COMBOS["ubicar_enemigo"] = {
                     "selecciona el enemigo más cercano y lo sigue"),
 }
 
+# "repetir fuego": dispara cada FUEGO_REPETIDO_SEG, FUEGO_REPETIDO_VECES veces,
+# en segundo plano para que se puedan dar otras ordenes mientras tanto
+FUEGO_REPETIDO_VECES = 10
+FUEGO_REPETIDO_SEG = 2.0
+REPETIR_FUEGO_WORDS = ["repetir fuego", "repitan fuego", "repite fuego",
+                       "fuego repetido", "fuego continuo", "fuego sostenido",
+                       "fuego a repeticion", "disparen sin parar",
+                       "sigan disparando"]
+ALTO_EL_FUEGO_WORDS = ["alto el fuego", "cese el fuego", "cesen el fuego",
+                       "cesar el fuego", "dejen de disparar", "paren de disparar",
+                       "basta de fuego"]
+COMBOS["fuego_repetido"] = {
+    "palabras": REPETIR_FUEGO_WORDS,
+    "pasos": ["z"],
+    "repetir": (FUEGO_REPETIDO_VECES, FUEGO_REPETIDO_SEG),
+    "descripcion": (f"Dispara cada {FUEGO_REPETIDO_SEG:g} s, "
+                    f"{FUEGO_REPETIDO_VECES} veces (se corta con 'alto el "
+                    "fuego')"),
+}
+COMBOS["alto_el_fuego"] = {
+    "palabras": ALTO_EL_FUEGO_WORDS,
+    "pasos": [],
+    "cortar_repeticion": True,
+    "descripcion": "Corta el fuego repetido",
+}
+
 
 def listar_comandos():
     """Imprime en consola la lista de comandos disponibles, organizada por
@@ -1102,6 +1129,60 @@ def parsear_estricto(texto):
 # 4) Ejecutor: accion estructurada -> pulsaciones reales de teclado
 # ---------------------------------------------------------------------------
 
+# Un combo no se mezcla con un disparo del fuego repetido: un "z" en medio de
+# "shift+z" o de las "s" de velocidad cambiaria la orden
+_LOCK_TECLAS = threading.RLock()
+_repeticion = {"hilo": None, "parar": None}
+
+
+def iniciar_repeticion(pasos, veces, intervalo, pausa_entre_teclas):
+    """Repite `pasos` `veces` veces cada `intervalo` s en un hilo aparte.
+    Si ya habia una repeticion andando, la reemplaza."""
+    detener_repeticion(avisar=False)
+    parar = threading.Event()
+
+    def correr():
+        for i in range(1, veces + 1):
+            if i > 1 and parar.wait(intervalo):
+                return
+            with _LOCK_TECLAS:
+                if parar.is_set():
+                    return
+                _asegurar_foco_juego()
+                for paso in pasos:
+                    _presionar_paso(paso, pausa_entre_teclas)
+            print(f"  [repetir] {i}/{veces}")
+        print("  [repetir] terminado")
+
+    hilo = threading.Thread(target=correr, daemon=True)
+    _repeticion.update(hilo=hilo, parar=parar)
+    hilo.start()
+
+
+def detener_repeticion(avisar=True):
+    parar, hilo = _repeticion["parar"], _repeticion["hilo"]
+    if parar is None or hilo is None or not hilo.is_alive():
+        if avisar:
+            print("  [repetir] no habia nada repitiendose")
+        return
+    parar.set()
+    if avisar:
+        print("  [repetir] cortado")
+
+
+def _asegurar_foco_juego():
+    """Antes de cada disparo repetido: si el foco se fue del juego (alt-tab,
+    el panel), volver a enfocarlo para que la tecla no caiga en otra ventana."""
+    ventana = encontrar_ventana_juego()
+    try:
+        if ventana is not None and \
+                ctypes.windll.user32.GetForegroundWindow() == ventana._hWnd:
+            return
+    except Exception:
+        return
+    enfocar_ventana_juego()
+
+
 def _presionar_paso(paso, pausa_entre_teclas):
     """Ejecuta un paso individual de un combo. Un paso puede ser:
     - un string simple, ej. "f" -> press('f')
@@ -1249,31 +1330,41 @@ def ejecutar_accion(accion, pausa_entre_teclas=None, ya_enfocado=False,
     elif tipo == "combo":
         nombre = accion["combo"]
         pasos = accion["pasos"]
-        descripcion = COMBOS[nombre]["descripcion"]
-        print(f"  -> Combo '{nombre}': {descripcion}")
-        for paso in pasos:
-            _presionar_paso(paso, pausa_entre_teclas)
+        datos = COMBOS[nombre]
+        print(f"  -> Combo '{nombre}': {datos['descripcion']}")
+        if datos.get("cortar_repeticion"):
+            detener_repeticion()
+        elif datos.get("repetir"):
+            veces, intervalo = datos["repetir"]
+            iniciar_repeticion(pasos, veces, intervalo, pausa_entre_teclas)
+        else:
+            with _LOCK_TECLAS:
+                for paso in pasos:
+                    _presionar_paso(paso, pausa_entre_teclas)
 
     elif tipo == "key":
         tecla = accion["key"]
         print(f"  -> Tecla: {tecla}")
-        pydirectinput.press(tecla)
+        with _LOCK_TECLAS:
+            pydirectinput.press(tecla)
 
     elif tipo == "key_combo":
         teclas = accion["keys"]
         print(f"  -> Combo: {'+'.join(teclas)}")
-        pydirectinput.keyDown(teclas[0])
-        time.sleep(0.05)
-        pydirectinput.press(teclas[1])
-        time.sleep(0.05)
-        pydirectinput.keyUp(teclas[0])
+        with _LOCK_TECLAS:
+            pydirectinput.keyDown(teclas[0])
+            time.sleep(0.05)
+            pydirectinput.press(teclas[1])
+            time.sleep(0.05)
+            pydirectinput.keyUp(teclas[0])
 
     elif tipo == "set_speed":
         nivel = accion["level"]
         tecla, cantidad = STEPS_VELOCIDAD[nivel]
         print(f"  -> Velocidad nivel {nivel}: {cantidad}x tecla '{tecla}' "
               f"(aproximado, ver Fase 3 para precision real)")
-        _enviar_nivel_velocidad(nivel, pausa_entre_teclas)
+        with _LOCK_TECLAS:
+            _enviar_nivel_velocidad(nivel, pausa_entre_teclas)
 
     elif tipo == "set_speed_pct":
         pct = accion["pct"]
@@ -1282,7 +1373,8 @@ def ejecutar_accion(accion, pausa_entre_teclas=None, ya_enfocado=False,
         print(f"  -> Velocidad {pct}% -> nivel {nivel} de 4 (~{nivel * 25}%, "
               f"el mas cercano): {cantidad}x tecla '{tecla}' "
               f"(aproximado, ver Fase 3 para precision real)")
-        _enviar_nivel_velocidad(nivel, pausa_entre_teclas)
+        with _LOCK_TECLAS:
+            _enviar_nivel_velocidad(nivel, pausa_entre_teclas)
 
     elif tipo == "tecla_sin_asignar":
         print(f"  -> '{accion['nombre']}' no tiene tecla asignada. Asignale una "

@@ -219,6 +219,18 @@ Alerta roja, armas en overload, toda máquina, selecciona el enemigo más cercan
 
 «ubicar enemigo» · «ubicar al enemigo» · «ubicar el enemigo» · «ubiquen al enemigo» · «ubiquen el enemigo» · «ubiquen enemigo»
 
+### Fuego repetido
+
+Dispara cada 2 s, 10 veces (se corta con 'alto el fuego'). Tecla: `Z` cada 2 s, 10 veces.
+
+«repetir fuego» · «repitan fuego» · «repite fuego» · «fuego repetido» · «fuego continuo» · «fuego sostenido» · «fuego a repeticion» · «disparen sin parar» · «sigan disparando»
+
+### Alto el fuego
+
+Corta el fuego repetido. Tecla: ninguna: corta el fuego repetido.
+
+«alto el fuego» · «cese el fuego» · «cesen el fuego» · «cesar el fuego» · «dejen de disparar» · «paren de disparar» · «basta de fuego»
+
 ## Defensa: alertas, escudos y camuflaje (Zheva)
 
 ### Red alert
