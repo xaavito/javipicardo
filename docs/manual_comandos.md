@@ -213,6 +213,12 @@ Pone las armas pesadas en overload: mas daño, alcance maximo 8. Tecla: `U`.
 
 «sobrecargar armas» · «sobrecarguen las armas» · «armas en sobrecarga» · «sobrecarguen» · «sobrecarga» · «overload»
 
+### Ubicar enemigo
+
+Alerta roja, armas en overload, toda máquina, selecciona el enemigo más cercano y lo sigue. Tecla: `R`, después `U`, después `S` × 8, después `` ` `` (a la izquierda del 1), después `*` del teclado numérico.
+
+«ubicar enemigo» · «ubicar al enemigo» · «ubicar el enemigo» · «ubiquen al enemigo» · «ubiquen el enemigo» · «ubiquen enemigo»
+
 ## Defensa: alertas, escudos y camuflaje (Zheva)
 
 ### Red alert

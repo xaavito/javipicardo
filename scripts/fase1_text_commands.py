@@ -783,6 +783,22 @@ if TECLA_OVERLOAD is not None:
                         "alcance maximo 8"),
     }
 
+# "ubicar enemigo": zafarrancho completo en una orden (pedido de Javi, 11/12)
+UBICAR_ENEMIGO_WORDS = ["ubicar enemigo", "ubicar al enemigo",
+                        "ubicar el enemigo", "ubiquen al enemigo",
+                        "ubiquen el enemigo", "ubiquen enemigo"]
+COMBOS["ubicar_enemigo"] = {
+    "palabras": UBICAR_ENEMIGO_WORDS,
+    "pasos": (["r"]                                    # alerta roja
+              + ((_SELECCIONAR_ARMAS + [TECLA_OVERLOAD])
+                 if TECLA_OVERLOAD is not None else [])
+              + [("s", 8),                             # toda maquina
+                 "`",                                  # enemigo mas cercano
+                 "multiply"]),                         # seguirlo
+    "descripcion": ("Alerta roja, armas en overload, toda máquina, "
+                    "selecciona el enemigo más cercano y lo sigue"),
+}
+
 
 def listar_comandos():
     """Imprime en consola la lista de comandos disponibles, organizada por

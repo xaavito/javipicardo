@@ -1162,6 +1162,7 @@ python scripts/fase3_agente_voz.py
 | "artillero, fuego" | `[handoff] computadora -> armas`, tecla `z` | ⬜ ok ⬜ falla |
 | (ya con Korak) "media máquina" | devuelve a la computadora y acelera | ⬜ ok ⬜ falla |
 | "computadora, alerta roja y media máquina" | `r` y después la velocidad, en orden | ⬜ ok ⬜ falla |
+| "computadora, ubicar enemigo" (11/12) | `r`, `u`, 8× `s`, `` ` ``, `*`: alerta roja, overload, toda máquina, enemigo más cercano y lo sigue | ⬜ ok ⬜ falla |
 | "computadora, máquina" | pregunta cuál, no adivina | ⬜ pregunta ⬜ adivina |
 | charla sin nombre | no abre la compuerta, no gasta | ⬜ ok ⬜ falla |
 | la voz del oficial | no reabre la compuerta (anti-eco) | ⬜ ok ⬜ falla |

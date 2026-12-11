@@ -144,6 +144,7 @@ OFICIAL_POR_COMBO = {
     "ir_a_cualquiera": "timon",
     "sobrecargar_armas": "armas",
     "armas_carga_normal": "armas",
+    "ubicar_enemigo": "armas",
 }
 
 
