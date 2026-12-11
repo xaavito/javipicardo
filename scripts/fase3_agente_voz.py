@@ -829,7 +829,14 @@ if __name__ == "__main__":
                     help="Micro + compuerta sin sesion, para calibrar gratis.")
     ap.add_argument("--dispositivo", type=int, default=None,
                     help="Numero de microfono (ver probar_microfono.py).")
+    ap.add_argument("--mostrar-prompt", action="store_true",
+                    help="Imprime el prompt que se manda a OpenAI y sale.")
     args = ap.parse_args()
+    if args.mostrar_prompt:
+        _simular_windows()  # no aprieta nada; asi corre tambien en la Mac
+        import agentes
+        print(agentes.texto_del_prompt())
+        sys.exit(0)
     if args.self_test:
         sys.exit(0 if self_test() else 1)
     if args.solo_compuerta:

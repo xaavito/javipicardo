@@ -42,11 +42,24 @@ _SCHEMA_SIN_ARGUMENTOS = {
 REGLAS_COMUNES = (
     "Ejecuta las ordenes SOLO con las herramientas; no inventes ordenes que no "
     "existan. Si el capitan pide varias cosas en una frase, llama una "
-    "herramienta por cada una, en el orden en que las pidio. Si la orden es "
-    "ambigua o parece cortada (por ejemplo 'maquina' a secas), NO adivines: "
-    "preguntale que quiso decir. Ejecutar la orden equivocada es peor que no "
-    "ejecutar nada."
+    "herramienta por cada una, en el orden en que las pidio. Cada herramienta "
+    "trae la lista de frases del capitan que la activan: elegi la herramienta "
+    "cuya lista mejor coincide con lo que dijo. Si la orden es ambigua o "
+    "parece cortada, NO adivines: preguntale que quiso decir. Ejecutar la "
+    "orden equivocada es peor que no ejecutar nada."
 )
+
+
+def _reglas_ambiguas():
+    """Las palabras sueltas que el parser de reglas no ejecuta
+    (fase1.FRASES_AMBIGUAS), con la pregunta que corresponde a cada una."""
+    casos = " ".join(f"Si dice solo '{palabra}', no ejecutes nada y "
+                     f"preguntale: {pregunta}"
+                     for palabra, pregunta in cc.fase1.FRASES_AMBIGUAS.items())
+    return " Palabras ambiguas: " + casos
+
+
+REGLAS_COMUNES += _reglas_ambiguas()
 
 
 def _alias(clave):
@@ -66,10 +79,13 @@ def items_por_oficial():
 
 def crear_tool(item, ejecutor):
     """Un FunctionTool sin argumentos por comando del catalogo: el nombre ya
-    identifica la accion, el modelo solo elige cual."""
+    identifica la accion, el modelo solo elige cual. La descripcion lleva
+    todas las frases del parser para ese comando."""
     from agents import FunctionTool
 
-    ejemplos = ", ".join(f'"{e}"' for e in item["ejemplos"])
+    # Todas las frases, no solo los ejemplos: el modelo desambigua con ellas.
+    frases = list(dict.fromkeys(item.get("frases") or item["ejemplos"]))
+    ejemplos = ", ".join(f'"{f}"' for f in frases)
 
     async def invocar(ctx, _argumentos_json):
         contexto = ctx.context if isinstance(ctx.context, dict) else {}
@@ -79,7 +95,8 @@ def crear_tool(item, ejecutor):
 
     return FunctionTool(
         name=item["nombre_legible"],
-        description=f"{item['descripcion']}. Frases tipicas: {ejemplos}.",
+        description=(f"{item['descripcion']}. Frases del capitan que la "
+                     f"activan: {ejemplos}."),
         params_json_schema=_SCHEMA_SIN_ARGUMENTOS,
         on_invoke_tool=invocar,
     )
@@ -168,6 +185,29 @@ def armar_tripulacion(ejecutor, exigir_nombre=True):
         for a in tripulantes
     ]
     return computadora
+
+
+def texto_del_prompt(exigir_nombre=True):
+    """El prompt tal cual lo recibe la sesion Realtime: instrucciones de cada
+    agente y la descripcion de cada una de sus tools."""
+    async def _nada(accion, contexto):
+        return ""
+
+    grupos = items_por_oficial()
+    partes = []
+    for clave in ["computadora"] + [c for c in grupos if c != "computadora"]:
+        if clave == "computadora":
+            instrucciones = _instrucciones_computadora(exigir_nombre)
+            items = [i for lista in grupos.values() for i in lista]
+        else:
+            instrucciones = _instrucciones_oficial(clave)
+            items = grupos[clave]
+        partes.append(f"=== AGENTE {clave} ===\n{instrucciones}\n")
+        for item in items:
+            tool = crear_tool(item, _nada)
+            partes.append(f"- {tool.name}: {tool.description}")
+        partes.append("")
+    return "\n".join(partes)
 
 
 # ---------------------------------------------------------------------------

@@ -1091,6 +1091,13 @@ python scripts/fase3_agente_voz.py --self-test
 - [ ] Da **TODO OK** en la Windows (valida el SDK con Python 3.14, sin red y
       sin apretar teclas). Si algo falla, anotar la línea y parar acá.
 
+Para ver el prompt exacto que recibe OpenAI (instrucciones de cada agente,
+palabras ambiguas y todas las frases de cada comando):
+
+```
+python scripts/fase3_agente_voz.py --mostrar-prompt > prompt.txt
+```
+
 #### Paso 1 · Calibrar la compuerta sin gastar (10 min, sin juego)
 
 ```
