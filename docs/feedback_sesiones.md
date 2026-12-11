@@ -324,7 +324,82 @@ afuera del browser.
 
 ---
 
-## Sesión #4 — viernes __/__/____ — (pendiente)
+## Sesión #4 — viernes 11/12/2026 — Desambiguación en el prompt
+
+**Tema:** cómo reconoce las órdenes el modo agente y cómo desambigua.
+**Pedido de Pato:** mandarle al LLM, en el prompt, las frases típicas de cada
+comando, para que desambigüe con ellas.
+
+| # | Lo que pidió Pato | Cómo estábamos | Qué se hizo | Estado |
+|---|---|---|---|---|
+| 1 | **Mandar en el prompt las frases típicas de cada comando** | Cada tool llevaba sólo sus **3 primeras** frases (111 en total) | Cada tool lleva **todas** las frases del parser: **235** | ✅ Hecho (45a15f3) |
+| 2 | **Que el LLM desambigüe** | Una regla genérica ("si es ambigua, no adivines") con un solo ejemplo. La lista de palabras ambiguas del parser (`FRASES_AMBIGUAS`) **no llegaba** al modo agente | Las instrucciones incluyen cada palabra ambigua con la pregunta que hay que hacer. Salen del mismo diccionario del parser, así no se desincronizan | ✅ Hecho (45a15f3) |
+| 3 | Poder ver qué se le manda | No había forma salvo leer el código | `python scripts/fase3_agente_voz.py --mostrar-prompt` imprime el prompt exacto de cada agente | ✅ Hecho (45a15f3) |
+
+### Cómo reconoce las órdenes (para responder la pregunta)
+
+Es **multimodal**, no "transcribir y después interpretar":
+
+- **Vosk (local)** sólo escucha los nombres (computadora, Korak, T'Lara...)
+  para abrir la compuerta. No interpreta la orden.
+- **`gpt-realtime-2.1`** recibe el **audio** y elige la tool. El mismo modelo
+  escucha y decide.
+- **`gpt-4o-mini-transcribe`** corre en paralelo sólo para mostrar y registrar
+  el texto. **No decide nada**: por eso a veces el texto dice una cosa y se
+  ejecuta bien igual.
+
+Consecuencia: en modo agente la desambiguación depende **del prompt**. El
+filtro determinístico de `FRASES_AMBIGUAS` sólo corría en el parser de texto,
+y por eso había que llevarlo al prompt.
+
+### La mejora: el prompt que se manda ahora
+
+Instrucciones de la Computadora, textual:
+
+> Sos la computadora de a bordo de una nave estelar en combate. El capitan da ordenes en español rioplatense, cortas, y la transcripcion puede tener errores. Ejecutalas al instante con la herramienta que corresponda y confirma en tres o cuatro palabras. Te llaman como: computadora. Si el capitan llama a un oficial por su nombre, transferile la conversacion con la herramienta llamar_<rol> correspondiente. Ejecuta las ordenes SOLO con las herramientas; no inventes ordenes que no existan. Si el capitan pide varias cosas en una frase, llama una herramienta por cada una, en el orden en que las pidio. Cada herramienta trae la lista de frases del capitan que la activan: elegi la herramienta cuya lista mejor coincide con lo que dijo. Si la orden es ambigua o parece cortada, NO adivines: preguntale que quiso decir. Ejecutar la orden equivocada es peor que no ejecutar nada. Palabras ambiguas: Si dice solo 'maquina', no ejecutes nada y preguntale: ¿Qué velocidad? 'cuarto de máquina', 'media máquina', 'tres cuartos de máquina' o 'toda máquina'. Si dice solo 'velocidad', no ejecutes nada y preguntale: ¿Qué velocidad? 'media máquina', 'toda máquina', 'alto total', o 'velocidad al 70 por ciento'. Si dice solo 'alerta', no ejecutes nada y preguntale: ¿'alerta roja'? Es la única que tiene tecla en el juego. Si dice solo 'escudos', no ejecutes nada y preguntale: ¿'escudos al máximo'? Si dice solo 'objetivo', no ejecutes nada y preguntale: ¿'objetivo más cercano', 'siguiente objetivo' o 'deseleccionar objetivo'? Si dice solo 'enemigo', no ejecutes nada y preguntale: ¿'siguiente enemigo', 'enemigo más cercano' o 'vamos al enemigo más cercano'? Si dice solo 'escudo', no ejecutes nada y preguntale: ¿'escudos al máximo'? El microfono esta siempre abierto: una orden solo cuenta si empieza llamando a la computadora o a un oficial. Cualquier otra cosa es charla del puente: ignorala, sin herramientas y sin contestar.
+
+Ejemplos de tools, textual. Se ve cómo las listas separan comandos
+parecidos (sólo seleccionar vs. seleccionar e ir):
+
+```
+- media_maquina: Ajustar velocidad a nivel 2 de 4 (media maquina). Frases del capitan que la activan: "media maquina", "mitad de maquina", "mitad", "a media maquina", "mitad de potencia", "media potencia".
+- ir_al_mas_cercano: Selecciona el enemigo MAS CERCANO, pone rumbo hacia él y acelera a 3/4 de máquina. Frases del capitan que la activan: "vamos al enemigo mas cercano", "al enemigo mas cercano", "vamos por el mas cercano", "atacar al mas cercano", "ir al enemigo mas cercano", "vayan al mas cercano", "acercarse al enemigo mas cercano".
+- objetivo_mas_cercano: Seleccionar como objetivo al enemigo mas cercano. Frases del capitan que la activan: "objetivo mas cercano", "enemigo mas cercano", "apunten al mas cercano", "target mas cercano", "blanco mas cercano", "marca al mas cercano", "apunta al mas cercano".
+- ubicar_enemigo: Alerta roja, armas en overload, toda máquina, selecciona el enemigo más cercano y lo sigue. Frases del capitan que la activan: "ubicar enemigo", "ubicar al enemigo", "ubicar el enemigo", "ubiquen al enemigo", "ubiquen el enemigo", "ubiquen enemigo".
+```
+
+Los oficiales reciben las mismas reglas, con sólo las tools de su puesto. El
+prompt completo sale con `--mostrar-prompt`.
+
+**Costo:** el prompt de la Computadora pasó a ~11.000 caracteres (~3.000
+tokens). Va como input cacheado en cada turno. A medir con el `[gasto]` en la
+próxima prueba.
+
+### Lo que se hizo además desde la Sesión #3
+
+- ✅ **Órdenes perdidas después de "computadora":** el umbral fijo de la
+  compuerta cortaba la orden. Ahora sigue el ruido del ambiente. Verificado
+  en la Windows: 21/21 órdenes recibidas.
+- ✅ **Micrófono saturado:** se avisa en vivo (`!! SATURA`) y cada grabación
+  queda en `registro.txt` con nivel y transcripción.
+- ✅ **Foco del juego:** se busca la ventana por proceso (`starfleet.exe`) y
+  nunca la del lanzador DxWnd. Verificado en la Windows.
+- ✅ **Combo "ubicar enemigo":** alerta roja, armas en overload, toda máquina,
+  enemigo más cercano y seguirlo, en una sola orden. Verificado en la Windows.
+- ⏳ **"Repetir fuego" / "alto el fuego":** dispara cada 2 s, 10 veces.
+  Probado sólo en la Mac, falta en la Windows.
+
+### Compromisos para la próxima charla (viernes)
+
+- ⏳ Probar en la Windows que pregunte ante "computadora, máquina" y
+  "computadora, enemigo", y medir el costo del prompt nuevo.
+- ⏳ Revisar las frases de una sola palabra ("roja", "mitad", "máxima",
+  "un cuarto"): con la lista completa pesan más y pueden confundir.
+- 🗣️ Mostrarle el prompt con `--mostrar-prompt`.
+
+---
+
+## Sesión #5 — viernes __/__/____ — (pendiente)
 
 <!--
 Plantilla, copiar y completar después de la charla:
