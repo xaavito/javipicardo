@@ -97,7 +97,16 @@ WINDOW_TITLE_EXACTO = "Starfleet Command"
 # Palabras clave de respaldo (si por algun motivo el titulo exacto cambiara,
 # ej. al abrir otra mision o actualizar el juego). Se usan solo si la
 # busqueda por titulo exacto no encuentra nada.
-WINDOW_TITLE_KEYWORDS = ["starfleet", "star trek", "dxwnd"]
+WINDOW_TITLE_KEYWORDS = ["starfleet", "star trek"]
+
+# Ejecutable del juego (path0 de dxwnd.ini). Es lo primero que se busca: el
+# titulo puede cambiar, el proceso no.
+EXE_JUEGO = "starfleet.exe"
+
+# Ventanas que nunca son el juego aunque el titulo coincida. 11/12: la ventana
+# del lanzador de DxWnd quedaba elegida (y cacheada) y cada orden la traia al
+# frente en vez del juego.
+EXES_EXCLUIDOS = {"dxwnd.exe"}
 
 # Si es True, tira una excepcion cuando no encuentra la ventana del juego (en
 # vez de solo avisar por consola y seguir sin mandar la tecla).
@@ -182,10 +191,11 @@ def _ventana_sigue_viva(ventana):
 
 
 def encontrar_ventana_juego(usar_cache=True):
-    """Busca la ventana del juego. Primero intenta por titulo EXACTO
-    (case-insensitive y con strip de espacios, mas tolerante que
-    getWindowsWithTitle "a pelo"). Si no encuentra nada asi, cae a la busqueda
-    laxa por palabras clave (WINDOW_TITLE_KEYWORDS). Devuelve el objeto
+    """Busca la ventana del juego. Primero por proceso (EXE_JUEGO), despues
+    por titulo EXACTO (case-insensitive y con strip de espacios, mas tolerante
+    que getWindowsWithTitle "a pelo"), y si no encuentra nada asi, por
+    palabras clave (WINDOW_TITLE_KEYWORDS). Nunca elige una ventana de
+    EXES_EXCLUIDOS (el lanzador de DxWnd). Devuelve el objeto
     ventana de pygetwindow, o None si no encuentra ninguna con ningun metodo.
 
     NOTA: se volvio a este metodo (recorrer getAllWindows() a mano en vez de
@@ -203,27 +213,76 @@ def encontrar_ventana_juego(usar_cache=True):
     if usar_cache and _ventana_sigue_viva(_ventana_cacheada):
         return _ventana_cacheada
 
-    todas = gw.getAllWindows()
-
-    # Intento 1: titulo exacto (case-insensitive, con strip)
-    objetivo = WINDOW_TITLE_EXACTO.strip().lower()
-    for ventana in todas:
-        titulo = (ventana.title or "").strip().lower()
-        if titulo == objetivo:
-            _ventana_cacheada = ventana
-            return ventana
-
-    # Intento 2 (respaldo): palabras clave, busqueda laxa por substring
-    for ventana in todas:
-        titulo = (ventana.title or "").lower()
-        if not titulo:
+    candidatas = []
+    for ventana in gw.getAllWindows():
+        exe = _exe_de_ventana(ventana._hWnd)
+        if exe in EXES_EXCLUIDOS or not _es_visible(ventana._hWnd):
             continue
-        if any(kw in titulo for kw in WINDOW_TITLE_KEYWORDS):
-            _ventana_cacheada = ventana
-            return ventana
+        candidatas.append((ventana, exe))
+
+    # Intento 1: la ventana del proceso del juego (la mas grande, por si
+    # tiene ventanas auxiliares)
+    del_juego = [v for v, exe in candidatas if exe == EXE_JUEGO]
+    if del_juego:
+        ventana = max(del_juego, key=lambda v: v.width * v.height)
+        return _elegir(ventana, "proceso", cachear=True)
+
+    # Intento 2: titulo exacto (case-insensitive, con strip)
+    objetivo = WINDOW_TITLE_EXACTO.strip().lower()
+    for ventana, _ in candidatas:
+        if (ventana.title or "").strip().lower() == objetivo:
+            return _elegir(ventana, "titulo exacto", cachear=True)
+
+    # Intento 3 (respaldo): palabras clave. No se cachea: si el juego todavia
+    # no abrio, la proxima orden vuelve a buscar
+    for ventana, _ in candidatas:
+        titulo = (ventana.title or "").lower()
+        if titulo and any(kw in titulo for kw in WINDOW_TITLE_KEYWORDS):
+            return _elegir(ventana, "palabra clave", cachear=False)
 
     _ventana_cacheada = None
     return None
+
+
+def _elegir(ventana, metodo, cachear):
+    """Avisa que ventana se eligio (solo cuando cambia) y la cachea."""
+    global _ventana_cacheada
+    if getattr(_ventana_cacheada, "_hWnd", None) != ventana._hWnd:
+        print(f"  [ventana] juego: {ventana.title!r} "
+              f"({_exe_de_ventana(ventana._hWnd) or '?'}, por {metodo})")
+    _ventana_cacheada = ventana if cachear else None
+    return ventana
+
+
+def _es_visible(hwnd):
+    try:
+        return bool(ctypes.windll.user32.IsWindowVisible(hwnd))
+    except Exception:
+        return True
+
+
+def _exe_de_ventana(hwnd):
+    """Nombre del ejecutable duenio de la ventana, en minusculas ("" si no
+    se puede leer)."""
+    try:
+        import os
+        pid = ctypes.c_ulong()
+        ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        # PROCESS_QUERY_LIMITED_INFORMATION
+        proceso = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid.value)
+        if not proceso:
+            return ""
+        try:
+            buf = ctypes.create_unicode_buffer(1024)
+            largo = ctypes.c_ulong(len(buf))
+            if ctypes.windll.kernel32.QueryFullProcessImageNameW(
+                    proceso, 0, buf, ctypes.byref(largo)):
+                return os.path.basename(buf.value).lower()
+        finally:
+            ctypes.windll.kernel32.CloseHandle(proceso)
+    except Exception:
+        pass
+    return ""
 
 
 def enfocar_ventana_juego():
@@ -231,7 +290,8 @@ def enfocar_ventana_juego():
     logro, False si no encontro la ventana (y no hizo nada)."""
     ventana = encontrar_ventana_juego()
     if ventana is None:
-        msg = (f"No se encontro la ventana '{WINDOW_TITLE_EXACTO}' (titulo "
+        msg = (f"No se encontro la ventana del juego: ni el proceso "
+               f"{EXE_JUEGO!r}, ni el titulo '{WINDOW_TITLE_EXACTO}' (titulo "
                f"exacto) ni ninguna con titulo que contenga "
                f"{WINDOW_TITLE_KEYWORDS} (respaldo). Ejecutar "
                "pygetwindow.getAllTitles() para ver los titulos disponibles "

@@ -1151,6 +1151,11 @@ mandado audio.
 python scripts/fase3_agente_voz.py
 ```
 
+- [ ] Al arrancar (o en la primera orden) la consola dice `[ventana] juego:
+      'Starfleet Command' (starfleet.exe, por proceso)`. Si dice `por palabra
+      clave` o nombra otra ventana, la tecla no va al juego. 11/12: antes
+      elegía y cacheaba la ventana de DxWnd, que venía al frente en cada orden.
+
 | Orden | Esperado | Resultado |
 |---|---|---|
 | "computadora, alerta roja" | tecla `r`, contesta Zheva | ⬜ ok ⬜ falla |
