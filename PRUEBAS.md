@@ -1121,6 +1121,29 @@ mandado audio.
 > a los 3.2 s). Ahora el umbral es 3× el ruido medido, y la compuerta no
 > cierra por silencio antes de 2.5 s. La consola avisa `muda` (habla el
 > oficial: lo que digas se pierde) y `lista` (ya se puede hablar).
+>
+> **11/12 — análisis de las 63 grabaciones del 04/12:** la Windows quedó en
+> `12ce936`, así que **el umbral relativo al ruido nunca se probó** (`git
+> pull` antes de arrancar). Dos fallas, una por posición del mic:
+> - **Mic cerca (17:41-17:43): saturaba.** La voz pegaba contra un techo de
+>   ~0.5 (limitador de Windows, no el máximo digital) y el ruido de 0.02-0.05
+>   tenía la compuerta abierta hasta el tope de 8 s.
+> - **Mic lejos (17:54-17:59): "computadora" y nada más.** 9 archivos de 3.2 s
+>   justos (pre-roll + cola): abría con el nombre y cerraba enseguida porque
+>   la orden quedaba debajo del umbral fijo de 0.04.
+>
+> **Ahora la consola lo dice sola**, al cerrar cada apertura: una línea
+> `[mic]` con duración, pico, voz sobre el umbral y el umbral, más
+> `!! SATURA` (100 ms o más sobre 0.25 de RMS) o `!! ... casi no hubo voz
+> sobre el umbral` (la orden se pudo perder). `grabaciones\registro.txt`
+> guarda esos campos, el motivo de cierre, y una línea `texto=` con lo que
+> transcribió OpenAI para esa apertura: ya no hace falta escuchar los wav para
+> saber si falló el corte o la interpretación.
+
+- [ ] Ubicar el mic donde no aparezca `SATURA` ni `casi no hubo voz`, con el
+      juego sonando. Distancia/ganancia que quedó: ______
+- [ ] 20 órdenes seguidas en combate. En `registro.txt`: ¿alguna `VOZ_BAJA`
+      o `SATURA`? ____ · ¿alguna con `texto=` vacío o sin la orden? ____
 
 #### Paso 2 · El circuito completo (juego abierto)
 

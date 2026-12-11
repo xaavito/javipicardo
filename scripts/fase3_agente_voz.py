@@ -223,6 +223,12 @@ class Compuerta:
         self._muda = False
         self.segundos_enviados = 0.0
         self.aperturas = 0
+        # Lo de cada apertura, para el diagnostico (ver informar_apertura)
+        self.inicio_ultima = None   # time.time(): nombra el wav
+        self._audio = []
+        self._voz_seg = 0.0
+        self._abre = None
+        self.cerradas = []
 
     @property
     def abierta(self):
@@ -231,11 +237,21 @@ class Compuerta:
     def _abrir(self, motivo):
         self._abierta_desde = self._ultima_voz = self.reloj()
         self.aperturas += 1
+        self.inicio_ultima = time.time()
+        self._audio = []
+        self._voz_seg = 0.0
+        self._abre = motivo
         print(f"  [compuerta] abre ({motivo})")
 
     def _cerrar(self, motivo=None):
         if motivo:
             print(f"  [compuerta] cierra ({motivo})")
+        if self.abierta and self._audio:
+            self.cerradas.append({
+                "pcm": b"".join(self._audio), "inicio": self.inicio_ultima,
+                "abre": self._abre, "cierra": motivo or "muda",
+                "umbral": self.umbral, "voz_seg": self._voz_seg})
+        self._audio = []
         self._abierta_desde = None
         self._pre.clear()
         if self.detector is not None:
@@ -279,18 +295,50 @@ class Compuerta:
             self._abrir(disparo)
             salida = list(self._pre)
             self._pre.clear()
+            self._audio.extend(salida)
             self.segundos_enviados += len(salida) * BLOQUE / SAMPLE_RATE
             return salida
 
         if rms >= self.umbral:
             self._ultima_voz = ahora
+            self._voz_seg += BLOQUE / SAMPLE_RATE
         silencio = (ahora - self._abierta_desde > MIN_ABIERTA_SEG
                     and ahora - self._ultima_voz > COLA_SILENCIO_SEG)
         if silencio or ahora - self._abierta_desde > MAX_ABIERTA_SEG:
             self._cerrar("silencio" if silencio else "tope de tiempo")
             return []
+        self._audio.append(pcm16)
         self.segundos_enviados += BLOQUE / SAMPLE_RATE
         return [pcm16]
+
+
+# Tras el nombre, menos voz que esto sobre el umbral = la orden no se oyo.
+# 04/12: las 9 ordenes perdidas tenian la voz debajo del umbral fijo
+VOZ_MINIMA_SEG = 0.3
+
+
+def informar_apertura(apertura, guardar):
+    """Al cerrar la compuerta: una linea con el nivel, avisos de saturacion o
+    voz baja, y (si `guardar`) el wav y su linea en grabaciones/registro.txt."""
+    datos = audio_enviado.medir(apertura["pcm"], BLOQUE)
+    datos.update({k: apertura[k] for k in ("umbral", "voz_seg", "abre",
+                                           "cierra")})
+    datos["voz_baja"] = (apertura["cierra"] == "silencio"
+                         and apertura["voz_seg"] < VOZ_MINIMA_SEG)
+    segundos = len(apertura["pcm"]) / 2 / SAMPLE_RATE
+    print(f"  [mic] {segundos:.1f}s · pico {datos['pico']:.2f} · voz sobre "
+          f"umbral {datos['voz_seg']:.1f}s (umbral {datos['umbral']:.3f})")
+    if datos["satura"]:
+        print(f"  [mic] !! SATURA ({datos['fuertes'] * BLOQUE / SAMPLE_RATE:.1f}s"
+              f" muy fuerte, {datos['recortes']} recortes): alejá el "
+              "micrófono o bajá la ganancia")
+    if datos["voz_baja"]:
+        print("  [mic] !! después del nombre casi no hubo voz sobre el umbral:"
+              " la orden se pudo perder. Hablá más fuerte o acercá el mic")
+    if guardar:
+        audio_enviado.guardar_apertura(apertura["pcm"], SAMPLE_RATE,
+                                       apertura["inicio"], "agente", datos)
+    return datos
 
 
 # ---------------------------------------------------------------------------
@@ -387,6 +435,7 @@ class Puente:
         self.contexto = {"texto": None}
         self._texto = collections.defaultdict(str)
         self.cola_parlante = asyncio.Queue()
+        self.guardar_audio = False   # correr() lo prende con el mic real
 
     async def ejecutar(self, accion, _contexto):
         """El ejecutor de las tools (ver agentes.crear_tool)."""
@@ -426,6 +475,11 @@ class Puente:
         if tipo == "input_audio_transcription_completed":
             print(f"\n<- \"{dato.transcript}\"")
             self.contexto["texto"] = dato.transcript
+            if self.guardar_audio:
+                # La transcripcion llega con la compuerta abierta o poco
+                # despues de cerrar: en los dos casos es de la ultima apertura
+                audio_enviado.registrar_texto(self.compuerta.inicio_ultima,
+                                              "agente", dato.transcript)
         elif tipo in ("output_text_delta", "transcript_delta"):
             self._texto[dato.item_id] += dato.delta
         elif tipo == "turn_ended":
@@ -463,22 +517,20 @@ async def correr(puente, exigir_nombre, modelo=MODELO, modelo_realtime=None,
     session = await runner.run(context=puente.contexto,
                                model_config=model_config)
 
+    puente.guardar_audio = bloques is None
+
     async def mandar_audio():
         fuente = bloques if bloques is not None else _microfono()
-        enviado = []
         async for pcm16, rms in fuente:
             if (VOZ_AGENTE == "realtime" and not AURICULARES
                     and not puente.cola_parlante.empty()):
                 continue
             for salida in puente.compuerta.procesar(pcm16, rms):
                 await session.send_audio(salida)
-                enviado.append(salida)
             # Al cerrar la compuerta, lo que salio en esa apertura va a disco
-            if enviado and not puente.compuerta.abierta:
-                if bloques is None:
-                    audio_enviado.guardar_pcm16(b"".join(enviado),
-                                                SAMPLE_RATE, "agente")
-                enviado = []
+            while puente.compuerta.cerradas:
+                informar_apertura(puente.compuerta.cerradas.pop(0),
+                                  puente.guardar_audio)
 
     async def consumir_eventos():
         async for evento in session:
@@ -541,6 +593,8 @@ def armar_compuerta(exigir_nombre):
 async def _probar_compuerta(compuerta):
     async for pcm16, rms in _microfono():
         compuerta.procesar(pcm16, rms)
+        while compuerta.cerradas:
+            informar_apertura(compuerta.cerradas.pop(0), guardar=False)
 
 
 def solo_compuerta(dispositivo=None, exigir_nombre=None):
@@ -685,6 +739,25 @@ def self_test():
         reloj[0] += 0.02
         comp.procesar(b"x", 0.0)
     chequear(not comp.abierta, "tras el silencio vuelve a cerrar")
+    cerrada = comp.cerradas.pop() if comp.cerradas else {}
+    chequear(cerrada.get("cierra") == "silencio"
+             and cerrada.get("voz_seg") == 0.0,
+             "la apertura queda registrada, sin voz tras el nombre")
+
+    # 1b) Diagnostico: orden debajo del umbral (04/12) y mic saturado.
+    import numpy as np
+    t = np.arange(SAMPLE_RATE * 2) / SAMPLE_RATE
+
+    def apertura(amplitud, voz_seg):
+        pcm = (amplitud * np.sin(2 * np.pi * 200 * t) * 32767).astype(np.int16)
+        return {"pcm": pcm.tobytes(), "inicio": 0, "abre": "computadora",
+                "cierra": "silencio", "umbral": 0.04, "voz_seg": voz_seg}
+
+    d = informar_apertura(apertura(0.08, 0.0), guardar=False)
+    chequear(d["voz_baja"] and not d["satura"],
+             "orden debajo del umbral: avisa voz baja, no saturacion")
+    d = informar_apertura(apertura(0.6, 1.5), guardar=False)
+    chequear(d["satura"] and not d["voz_baja"], "mic al palo: avisa que satura")
     comp.mudo_hasta = reloj[0] + 1
     det.proxima = "computadora"
     chequear(not comp.procesar(b"x", 0.05), "muda mientras habla el oficial")
