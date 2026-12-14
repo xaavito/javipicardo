@@ -1172,6 +1172,9 @@ python scripts/fase3_agente_voz.py
 | "computadora, ubicar enemigo" (11/12) | `r`, `u`, 8× `s`, `` ` ``, `*`: alerta roja, overload, toda máquina, enemigo más cercano y lo sigue | ⬜ ok ⬜ falla |
 | "computadora, repetir fuego" (11/12) | `z` cada 2 s, 10 veces; la consola cuenta `[repetir] n/10`. Otras órdenes andan mientras tanto | ⬜ ok ⬜ falla |
 | "computadora, alto el fuego" durante la repetición | `[repetir] cortado`, no dispara más | ⬜ ok ⬜ falla |
+| "computadora, preparar combate" (14/12), sin enemigos en el mapa | `r`, `k`, `u`, 4× `s`: alerta roja, escudos, overload, media máquina; no selecciona nada | ⬜ ok ⬜ falla |
+| "computadora, fijar objetivo" cuando aparecen | `` ` ``, `*`: enemigo más cercano y lo sigue | ⬜ ok ⬜ falla |
+| "computadora, fuego al siguiente" con varias naves | `y`, `*`, `z`: siguiente enemigo, lo sigue y dispara | ⬜ ok ⬜ falla |
 | "computadora, máquina" | pregunta cuál, no adivina | ⬜ pregunta ⬜ adivina |
 | charla sin nombre | no abre la compuerta, no gasta | ⬜ ok ⬜ falla |
 | la voz del oficial | no reabre la compuerta (anti-eco) | ⬜ ok ⬜ falla |

@@ -147,6 +147,9 @@ OFICIAL_POR_COMBO = {
     "ubicar_enemigo": "armas",
     "fuego_repetido": "armas",
     "alto_el_fuego": "armas",
+    "preparar_combate": "defensa",
+    "fijar_objetivo": "armas",
+    "cambiar_y_disparar": "armas",
 }
 
 

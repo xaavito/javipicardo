@@ -219,6 +219,18 @@ Alerta roja, armas en overload, toda máquina, selecciona el enemigo más cercan
 
 «ubicar enemigo» · «ubicar al enemigo» · «ubicar el enemigo» · «ubiquen al enemigo» · «ubiquen el enemigo» · «ubiquen enemigo»
 
+### Fijar objetivo
+
+Selecciona el enemigo más cercano y lo sigue. Tecla: `` ` `` (a la izquierda del 1), después `*` del teclado numérico.
+
+«fijar objetivo» · «fijen objetivo» · «fijar el objetivo» · «fijen el objetivo» · «fijar blanco» · «fijen el blanco» · «fijar enemigo» · «fijen al enemigo» · «marcar enemigo» · «enganchar enemigo» · «enganchen al enemigo»
+
+### Cambiar y disparar
+
+Pasa al siguiente enemigo, lo sigue y dispara. Tecla: `Y`, después `*` del teclado numérico, después `Z`.
+
+«fuego al siguiente» · «disparen al siguiente» · «fuego al proximo» · «disparen al proximo» · «fuego al otro» · «disparen al otro» · «cambio de blanco con fuego» · «siguiente enemigo con fuego»
+
 ### Fuego repetido
 
 Dispara cada 2 s, 10 veces (se corta con 'alto el fuego'). Tecla: `Z` cada 2 s, 10 veces.
@@ -250,6 +262,12 @@ Abrir panel de escudos / reforzar escudos. Tecla: `K`.
 Activar/desactivar camuflaje. Tecla: `X`.
 
 «camuflaje» · «cloaking» · «activar camuflaje» · «modo sigilo» · «ocultarnos» · «escondannos» · «activar sigilo» · «modo invisible» · «camuflense» · «volvernos invisibles»
+
+### Preparar combate
+
+Alerta roja, escudos al máximo, armas en overload y media máquina, sin seleccionar objetivo. Tecla: `R`, después `K`, después `U`, después `S` × 4.
+
+«preparar combate» · «preparen combate» · «preparense para el combate» · «preparar para combate» · «puestos de combate» · «posiciones de combate» · «zafarrancho de combate» · «listos para el combate» · «preparar la nave»
 
 ## Ciencias: sensores (Delon)
 

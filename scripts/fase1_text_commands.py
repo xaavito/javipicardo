@@ -800,6 +800,49 @@ COMBOS["ubicar_enemigo"] = {
                     "selecciona el enemigo más cercano y lo sigue"),
 }
 
+# El combate en tres tandas: ubicar_enemigo hace todo junto y, si los enemigos
+# todavia no estan en el mapa, la seleccion no agarra nada.
+PREPARAR_COMBATE_WORDS = ["preparar combate", "preparen combate",
+                          "preparense para el combate", "preparar para combate",
+                          "puestos de combate", "posiciones de combate",
+                          "zafarrancho de combate", "listos para el combate",
+                          "preparar la nave"]
+COMBOS["preparar_combate"] = {
+    "palabras": PREPARAR_COMBATE_WORDS,
+    "pasos": (["r",                                    # alerta roja
+               "k"]                                    # escudos al maximo
+              + ((_SELECCIONAR_ARMAS + [TECLA_OVERLOAD])
+                 if TECLA_OVERLOAD is not None else [])
+              + [STEPS_VELOCIDAD[2]]),                 # media maquina
+    "descripcion": ("Alerta roja, escudos al máximo, armas en overload y "
+                    "media máquina, sin seleccionar objetivo"),
+}
+
+# Sin " y " en las frases: el parser parte las cadenas por ese conector.
+FIJAR_OBJETIVO_WORDS = ["fijar objetivo", "fijen objetivo", "fijar el objetivo",
+                        "fijen el objetivo", "fijar blanco", "fijen el blanco",
+                        "fijar enemigo", "fijen al enemigo", "marcar enemigo",
+                        "enganchar enemigo", "enganchen al enemigo"]
+COMBOS["fijar_objetivo"] = {
+    "palabras": FIJAR_OBJETIVO_WORDS,
+    "pasos": ["`",                                     # enemigo mas cercano
+              "multiply"],                             # seguirlo
+    "descripcion": "Selecciona el enemigo más cercano y lo sigue",
+}
+
+CAMBIAR_Y_DISPARAR_WORDS = ["fuego al siguiente", "disparen al siguiente",
+                            "fuego al proximo", "disparen al proximo",
+                            "fuego al otro", "disparen al otro",
+                            "cambio de blanco con fuego",
+                            "siguiente enemigo con fuego"]
+COMBOS["cambiar_y_disparar"] = {
+    "palabras": CAMBIAR_Y_DISPARAR_WORDS,
+    "pasos": ["y",                                     # siguiente enemigo
+              "multiply",                              # seguirlo
+              "z"],                                    # fuego
+    "descripcion": "Pasa al siguiente enemigo, lo sigue y dispara",
+}
+
 # "repetir fuego": dispara cada FUEGO_REPETIDO_SEG, FUEGO_REPETIDO_VECES veces,
 # en segundo plano para que se puedan dar otras ordenes mientras tanto
 FUEGO_REPETIDO_VECES = 10
