@@ -768,6 +768,13 @@ COMBOS = {
 
 _SELECCIONAR_ARMAS = [t for t in (TECLA_SELECCIONAR_TODAS_ARMAS
                                    or GRUPO_TODAS_LAS_ARMAS,) if t]
+# Todo combo de ataque arranca poniendo las armas en overload. La U no es un
+# toggle (NORMAL es otra tecla), asi que repetirla no la apaga.
+_OVERLOAD = ((_SELECCIONAR_ARMAS + [TECLA_OVERLOAD])
+             if TECLA_OVERLOAD is not None else [])
+COMBOS["ataque_total"]["pasos"] = ["f"] + _OVERLOAD + [("shift+z", 1)]
+COMBOS["ataque_total"]["descripcion"] = ("Maximiza ECM, armas en overload y "
+                                         "dispara Alpha Strike (todas)")
 # NORMAL primero: el parser de COMBOS recorre en orden, y "sin sobrecarga"
 # contiene "sobrecarga".
 if TECLA_ARMAS_NORMAL is not None:
@@ -791,8 +798,7 @@ UBICAR_ENEMIGO_WORDS = ["ubicar enemigo", "ubicar al enemigo",
 COMBOS["ubicar_enemigo"] = {
     "palabras": UBICAR_ENEMIGO_WORDS,
     "pasos": (["r"]                                    # alerta roja
-              + ((_SELECCIONAR_ARMAS + [TECLA_OVERLOAD])
-                 if TECLA_OVERLOAD is not None else [])
+              + _OVERLOAD
               + [("s", 8),                             # toda maquina
                  "`",                                  # enemigo mas cercano
                  "multiply"]),                         # seguirlo
@@ -811,8 +817,7 @@ COMBOS["preparar_combate"] = {
     "palabras": PREPARAR_COMBATE_WORDS,
     "pasos": (["r",                                    # alerta roja
                "k"]                                    # escudos al maximo
-              + ((_SELECCIONAR_ARMAS + [TECLA_OVERLOAD])
-                 if TECLA_OVERLOAD is not None else [])
+              + _OVERLOAD
               + [STEPS_VELOCIDAD[2]]),                 # media maquina
     "descripcion": ("Alerta roja, escudos al máximo, armas en overload y "
                     "media máquina, sin seleccionar objetivo"),
@@ -826,8 +831,9 @@ FIJAR_OBJETIVO_WORDS = ["fijar objetivo", "fijen objetivo", "fijar el objetivo",
 COMBOS["fijar_objetivo"] = {
     "palabras": FIJAR_OBJETIVO_WORDS,
     "pasos": ["`",                                     # enemigo mas cercano
-              "multiply"],                             # seguirlo
-    "descripcion": "Selecciona el enemigo más cercano y lo sigue",
+              "multiply"] + _OVERLOAD,                 # seguirlo
+    "descripcion": ("Selecciona el enemigo más cercano, lo sigue y pone las "
+                    "armas en overload"),
 }
 
 CAMBIAR_Y_DISPARAR_WORDS = ["fuego al siguiente", "disparen al siguiente",
@@ -837,10 +843,11 @@ CAMBIAR_Y_DISPARAR_WORDS = ["fuego al siguiente", "disparen al siguiente",
                             "siguiente enemigo con fuego"]
 COMBOS["cambiar_y_disparar"] = {
     "palabras": CAMBIAR_Y_DISPARAR_WORDS,
-    "pasos": ["y",                                     # siguiente enemigo
-              "multiply",                              # seguirlo
-              "z"],                                    # fuego
-    "descripcion": "Pasa al siguiente enemigo, lo sigue y dispara",
+    "pasos": (["y",                                    # siguiente enemigo
+               "multiply"]                             # seguirlo
+              + _OVERLOAD + ["z"]),                    # fuego
+    "descripcion": ("Pasa al siguiente enemigo, lo sigue, armas en overload "
+                    "y dispara"),
 }
 
 # "repetir fuego": dispara cada FUEGO_REPETIDO_SEG, FUEGO_REPETIDO_VECES veces,
@@ -890,18 +897,18 @@ COMBOS["soltar_mina"] = {
 COMBOS["a_la_carga"] = {
     "palabras": ["a la carga", "carguen", "al ataque",
                  "cargar contra el enemigo", "embistan"],
-    "pasos": ["r", "`", "multiply", ("s", 8)],
+    "pasos": ["r"] + _OVERLOAD + ["`", "multiply", ("s", 8)],
     "despues_repetir": (["z"], FUEGO_REPETIDO_VECES, FUEGO_REPETIDO_SEG),
-    "descripcion": ("Alerta roja, enemigo más cercano, lo sigue a toda "
-                    "máquina y arranca el fuego continuo"),
+    "descripcion": ("Alerta roja, armas en overload, enemigo más cercano, lo "
+                    "sigue a toda máquina y arranca el fuego continuo"),
 }
 COMBOS["golpe_y_fuga"] = {
     "palabras": ["ataque relampago", "golpe relampago", "fuego en retirada",
                  "disparen en retirada", "disparar en retirada"],
-    "pasos": [("shift+z", 1), "m", ("s", 8)],
+    "pasos": _OVERLOAD + [("shift+z", 1), "m", ("s", 8)],
     "cortar_repeticion": True,
-    "descripcion": ("Alpha strike, suelta una mina y se aleja a toda "
-                    "máquina (corta el fuego continuo)"),
+    "descripcion": ("Armas en overload, alpha strike, suelta una mina y se "
+                    "aleja a toda máquina (corta el fuego continuo)"),
 }
 # Sin "defensa" en las frases: es el nombre de un oficial.
 COMBOS["defensa_total"] = {
@@ -928,9 +935,10 @@ COMBOS["shuttle_suicida"] = {
 COMBOS["emboscada"] = {
     "palabras": ["emboscada", "tender una emboscada", "preparen la emboscada",
                  "camuflaje con mina", "camuflarse con mina"],
-    "pasos": ["x", "m"],
+    "pasos": ["x", "m"] + _OVERLOAD,
     "cortar_repeticion": True,
-    "descripcion": ("Camuflaje y suelta una mina (corta el fuego continuo)"),
+    "descripcion": ("Camuflaje, suelta una mina y deja las armas en overload "
+                    "para salir disparando (corta el fuego continuo)"),
 }
 COMBOS["reconocimiento"] = {
     "palabras": ["reconocimiento", "hagan reconocimiento", "explorar la zona",

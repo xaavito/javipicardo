@@ -197,7 +197,7 @@ Guardar el objetivo actual en la ranura de memoria 4, para volver a el mas tarde
 
 ### Ataque total
 
-Maximiza ECM y dispara Alpha Strike (todas las armas). Tecla: `F`, después `Shift` + `Z`.
+Maximiza ECM, armas en overload y dispara Alpha Strike (todas). Tecla: `F`, después `U`, después `Shift` + `Z`.
 
 «ataquen con todo» · «ataque total» · «todo el poder de fuego» · «usen todas las armas» · «fuego con todo»
 
@@ -221,13 +221,13 @@ Alerta roja, armas en overload, toda máquina, selecciona el enemigo más cercan
 
 ### Fijar objetivo
 
-Selecciona el enemigo más cercano y lo sigue. Tecla: `` ` `` (a la izquierda del 1), después `*` del teclado numérico.
+Selecciona el enemigo más cercano, lo sigue y pone las armas en overload. Tecla: `` ` `` (a la izquierda del 1), después `*` del teclado numérico, después `U`.
 
 «fijar objetivo» · «fijen objetivo» · «fijar el objetivo» · «fijen el objetivo» · «fijar blanco» · «fijen el blanco» · «fijar enemigo» · «fijen al enemigo» · «marcar enemigo» · «enganchar enemigo» · «enganchen al enemigo»
 
 ### Cambiar y disparar
 
-Pasa al siguiente enemigo, lo sigue y dispara. Tecla: `Y`, después `*` del teclado numérico, después `Z`.
+Pasa al siguiente enemigo, lo sigue, armas en overload y dispara. Tecla: `Y`, después `*` del teclado numérico, después `U`, después `Z`.
 
 «fuego al siguiente» · «disparen al siguiente» · «fuego al proximo» · «disparen al proximo» · «fuego al otro» · «disparen al otro» · «cambio de blanco con fuego» · «siguiente enemigo con fuego»
 
@@ -257,13 +257,13 @@ Suelta una mina por la escotilla de atrás. Tecla: `M`.
 
 ### A la carga
 
-Alerta roja, enemigo más cercano, lo sigue a toda máquina y arranca el fuego continuo. Tecla: `R`, después `` ` `` (a la izquierda del 1), después `*` del teclado numérico, después `S` × 8, y deja `Z` cada 2 s, 10 veces.
+Alerta roja, armas en overload, enemigo más cercano, lo sigue a toda máquina y arranca el fuego continuo. Tecla: `R`, después `U`, después `` ` `` (a la izquierda del 1), después `*` del teclado numérico, después `S` × 8, y deja `Z` cada 2 s, 10 veces.
 
 «a la carga» · «carguen» · «al ataque» · «cargar contra el enemigo» · «embistan»
 
 ### Golpe y fuga
 
-Alpha strike, suelta una mina y se aleja a toda máquina (corta el fuego continuo). Tecla: corta el fuego repetido, después `Shift` + `Z`, después `M`, después `S` × 8.
+Armas en overload, alpha strike, suelta una mina y se aleja a toda máquina (corta el fuego continuo). Tecla: corta el fuego repetido, después `U`, después `Shift` + `Z`, después `M`, después `S` × 8.
 
 «ataque relampago» · «golpe relampago» · «fuego en retirada» · «disparen en retirada» · «disparar en retirada»
 
@@ -313,7 +313,7 @@ Apunta al misil más cercano, defensa puntual máxima y lanza un Wild Weasel (se
 
 ### Emboscada
 
-Camuflaje y suelta una mina (corta el fuego continuo). Tecla: corta el fuego repetido, después `X`, después `M`.
+Camuflaje, suelta una mina y deja las armas en overload para salir disparando (corta el fuego continuo). Tecla: corta el fuego repetido, después `X`, después `M`, después `U`.
 
 «emboscada» · «tender una emboscada» · «preparen la emboscada» · «camuflaje con mina» · «camuflarse con mina»
 
