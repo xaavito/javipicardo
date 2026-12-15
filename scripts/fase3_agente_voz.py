@@ -706,6 +706,22 @@ def self_test():
     print("=== Self-test de la Fase 3 ===")
     print("\nTripulacion:\n  " + agentes.resumen().replace("\n", "\n  "))
 
+    # 0) Cada frase del catalogo (las que van al prompt) la entiende el parser
+    #    como su propio comando: un sinonimo nuevo no puede pisar a otro.
+    import catalogo_comandos as cc
+    _, mapa = cc.generar_tools_openai()
+    choques = []
+    for item in mapa.values():
+        for frase in item["frases"]:
+            esperada = cc.item_a_accion(item, frase)
+            obtenida = fase1.parsear_comando(frase)
+            campos = ("action", "combo", "key", "keys", "level")
+            if [obtenida.get(c) for c in campos] != \
+                    [esperada.get(c) for c in campos]:
+                choques.append(f"'{frase}' ({item['nombre_legible']})")
+    chequear(not choques, "ninguna frase cae en otro comando"
+             + (": " + ", ".join(choques) if choques else ""))
+
     # 1) Compuerta: sin palabra clave no sale nada; con palabra clave sale el
     #    pre-roll; tras el silencio vuelve a cerrar.
     class DetectorFalso:

@@ -388,6 +388,16 @@ próxima prueba.
   enemigo más cercano y seguirlo, en una sola orden. Verificado en la Windows.
 - ⏳ **"Repetir fuego" / "alto el fuego":** dispara cada 2 s, 10 veces.
   Probado sólo en la Mac, falta en la Windows.
+- ⏳ **El combate en tres tandas** (14/12): "preparar combate" (alerta roja,
+  escudos, overload, media máquina), "fijar objetivo" cuando aparecen los
+  enemigos, y "fuego al siguiente". Antes, "ubicar enemigo" hacía todo junto
+  y si las naves no estaban en el mapa la selección no agarraba nada.
+- ⏳ **Tácticas en una orden** (15/12): "a la carga" (carga y deja el fuego
+  continuo), "ataque relámpago" (alpha, mina y huye), "protección total",
+  "misil entrante", "shuttle suicida", "emboscada", "reconocimiento", y las
+  minas. Las que huyen o se camuflan cortan el fuego continuo.
+- ✅ **El self-test chequea que ninguna frase pise a otro comando**: ya
+  atrapó dos choques con alerta roja. Es la red para sumar sinónimos.
 
 ### Compromisos para la próxima charla (viernes)
 

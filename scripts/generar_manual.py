@@ -76,12 +76,19 @@ def _teclas_de(item):
             else:
                 pasos.append(_tecla(paso))
         datos = fase1.COMBOS[p["combo"]]
-        if datos.get("cortar_repeticion"):
+        if datos.get("cortar_repeticion") and not pasos:
             return "ninguna: corta el fuego repetido"
         if datos.get("repetir"):
             veces, intervalo = datos["repetir"]
             return f"{', después '.join(pasos)} cada {intervalo:g} s, {veces} veces"
-        return ", después ".join(pasos)
+        texto = ", después ".join(pasos)
+        if datos.get("cortar_repeticion"):
+            texto = "corta el fuego repetido, después " + texto
+        if datos.get("despues_repetir"):
+            rep, veces, intervalo = datos["despues_repetir"]
+            texto += (f", y deja {', '.join(_tecla(t) for t in rep)} cada "
+                      f"{intervalo:g} s, {veces} veces")
+        return texto
     return ""
 
 

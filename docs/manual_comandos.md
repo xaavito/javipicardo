@@ -243,6 +243,36 @@ Corta el fuego repetido. Tecla: ninguna: corta el fuego repetido.
 
 «alto el fuego» · «cese el fuego» · «cesen el fuego» · «cesar el fuego» · «dejen de disparar» · «paren de disparar» · «basta de fuego»
 
+### Mina nuclear
+
+Suelta una mina nuclear (NSM, solo romulanos). Tecla: `Shift` + `M`.
+
+«mina nuclear» · «minas nucleares» · «nsm»
+
+### Soltar mina
+
+Suelta una mina por la escotilla de atrás. Tecla: `M`.
+
+«soltar mina» · «suelten una mina» · «suelten mina» · «larguen una mina» · «larguen minas» · «tiren una mina» · «tirar mina» · «dejen una mina» · «minas»
+
+### A la carga
+
+Alerta roja, enemigo más cercano, lo sigue a toda máquina y arranca el fuego continuo. Tecla: `R`, después `` ` `` (a la izquierda del 1), después `*` del teclado numérico, después `S` × 8, y deja `Z` cada 2 s, 10 veces.
+
+«a la carga» · «carguen» · «al ataque» · «cargar contra el enemigo» · «embistan»
+
+### Golpe y fuga
+
+Alpha strike, suelta una mina y se aleja a toda máquina (corta el fuego continuo). Tecla: corta el fuego repetido, después `Shift` + `Z`, después `M`, después `S` × 8.
+
+«ataque relampago» · «golpe relampago» · «fuego en retirada» · «disparen en retirada» · «disparar en retirada»
+
+### Shuttle suicida
+
+Apunta al enemigo más cercano y lanza el shuttle suicida. Tecla: `` ` `` (a la izquierda del 1), después `Q`.
+
+«shuttle suicida» · «lanzadera suicida» · «shuttle kamikaze» · «kamikaze»
+
 ## Defensa: alertas, escudos y camuflaje (Zheva)
 
 ### Red alert
@@ -267,7 +297,25 @@ Activar/desactivar camuflaje. Tecla: `X`.
 
 Alerta roja, escudos al máximo, armas en overload y media máquina, sin seleccionar objetivo. Tecla: `R`, después `K`, después `U`, después `S` × 4.
 
-«preparar combate» · «preparen combate» · «preparense para el combate» · «preparar para combate» · «puestos de combate» · «posiciones de combate» · «zafarrancho de combate» · «listos para el combate» · «preparar la nave»
+«preparar combate» · «preparen combate» · «preparense para el combate» · «preparar para combate» · «posiciones de combate» · «listos para el combate» · «preparar la nave»
+
+### Defensa total
+
+ECM máximo, defensa puntual máxima, tractor defensivo máximo y refuerza el escudo frontal. Tecla: `F`, después `V`, después `C`, después `num8`.
+
+«proteccion total» · «protejan la nave» · «cubranse» · «blindaje total» · «todo a proteger»
+
+### Misil entrante
+
+Apunta al misil más cercano, defensa puntual máxima y lanza un Wild Weasel (señuelo). Tecla: `space`, después `V`, después `W`.
+
+«misil entrante» · «misiles entrantes» · «torpedo entrante» · «lancen un senuelo» · «lancen el senuelo» · «senuelo»
+
+### Emboscada
+
+Camuflaje y suelta una mina (corta el fuego continuo). Tecla: corta el fuego repetido, después `X`, después `M`.
+
+«emboscada» · «tender una emboscada» · «preparen la emboscada» · «camuflaje con mina» · «camuflarse con mina»
 
 ## Ciencias: sensores (Delon)
 
@@ -276,6 +324,12 @@ Alerta roja, escudos al máximo, armas en overload y media máquina, sin selecci
 Activar/desactivar deep scan. Tecla: `I`.
 
 «escaneo profundo» · «deep scan» · «escanear» · «escanea» · «escaneen» · «rastreo profundo» · «analisis profundo» · «escaneo a fondo»
+
+### Reconocimiento
+
+Escaneo profundo y lanza una sonda. Tecla: `I`, después `P`.
+
+«reconocimiento» · «hagan reconocimiento» · «explorar la zona» · «lancen una sonda» · «escaneo con sonda» · «sonda»
 
 ## Comandos que esperan una tecla
 

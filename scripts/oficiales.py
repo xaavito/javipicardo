@@ -150,6 +150,15 @@ OFICIAL_POR_COMBO = {
     "preparar_combate": "defensa",
     "fijar_objetivo": "armas",
     "cambiar_y_disparar": "armas",
+    "mina_nuclear": "armas",
+    "soltar_mina": "armas",
+    "a_la_carga": "armas",
+    "golpe_y_fuga": "armas",
+    "defensa_total": "defensa",
+    "misil_entrante": "defensa",
+    "shuttle_suicida": "armas",
+    "emboscada": "defensa",
+    "reconocimiento": "ciencias",
 }
 
 

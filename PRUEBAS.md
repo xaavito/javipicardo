@@ -1175,6 +1175,14 @@ python scripts/fase3_agente_voz.py
 | "computadora, preparar combate" (14/12), sin enemigos en el mapa | `r`, `k`, `u`, 4× `s`: alerta roja, escudos, overload, media máquina; no selecciona nada | ⬜ ok ⬜ falla |
 | "computadora, fijar objetivo" cuando aparecen | `` ` ``, `*`: enemigo más cercano y lo sigue | ⬜ ok ⬜ falla |
 | "computadora, fuego al siguiente" con varias naves | `y`, `*`, `z`: siguiente enemigo, lo sigue y dispara | ⬜ ok ⬜ falla |
+| "computadora, a la carga" (15/12) | `r`, `` ` ``, `*`, 8× `s`, después `[repetir] 1/10`...: carga y deja el fuego continuo | ⬜ ok ⬜ falla |
+| "computadora, ataque relámpago" durante el fuego continuo | corta la repetición, `Shift+Z`, `m`, 8× `s` | ⬜ ok ⬜ falla |
+| "computadora, protección total" | `f`, `v`, `c`, numpad 8 (¿refuerza el escudo de adelante?) | ⬜ ok ⬜ falla |
+| "computadora, misil entrante" con un misil en el mapa | espacio, `v`, `w`: apunta al misil, defensa puntual, señuelo | ⬜ ok ⬜ falla |
+| "computadora, shuttle suicida" | `` ` ``, `q` | ⬜ ok ⬜ falla |
+| "computadora, emboscada" | `x`, `m`: se camufla y suelta mina (corta el fuego continuo) | ⬜ ok ⬜ falla |
+| "computadora, reconocimiento" | `i`, `p`: escaneo profundo y sonda | ⬜ ok ⬜ falla |
+| "computadora, suelten una mina" / "mina nuclear" (romulanos) | `m` / `Shift+M` | ⬜ ok ⬜ falla |
 | "computadora, máquina" | pregunta cuál, no adivina | ⬜ pregunta ⬜ adivina |
 | charla sin nombre | no abre la compuerta, no gasta | ⬜ ok ⬜ falla |
 | la voz del oficial | no reabre la compuerta (anti-eco) | ⬜ ok ⬜ falla |

@@ -802,10 +802,10 @@ COMBOS["ubicar_enemigo"] = {
 
 # El combate en tres tandas: ubicar_enemigo hace todo junto y, si los enemigos
 # todavia no estan en el mapa, la seleccion no agarra nada.
+# "puestos/zafarrancho de combate" quedan en ALERT_WORDS: son alerta roja sola.
 PREPARAR_COMBATE_WORDS = ["preparar combate", "preparen combate",
                           "preparense para el combate", "preparar para combate",
-                          "puestos de combate", "posiciones de combate",
-                          "zafarrancho de combate", "listos para el combate",
+                          "posiciones de combate", "listos para el combate",
                           "preparar la nave"]
 COMBOS["preparar_combate"] = {
     "palabras": PREPARAR_COMBATE_WORDS,
@@ -867,6 +867,76 @@ COMBOS["alto_el_fuego"] = {
     "pasos": [],
     "cortar_repeticion": True,
     "descripcion": "Corta el fuego repetido",
+}
+
+# --- Tacticas en una orden (15/12). Sin " y " en las frases (ver CONECTORES).
+# "cortar_repeticion" con pasos: corta el fuego continuo y despues aprieta.
+# "despues_repetir": aprieta los pasos y deja corriendo el fuego continuo.
+
+# NSM antes que la mina comun: "suelten una mina nuclear" contiene "suelten
+# una mina". Solo naves romulanas (pag. 121).
+COMBOS["mina_nuclear"] = {
+    "palabras": ["mina nuclear", "minas nucleares", "nsm"],
+    "pasos": [("shift+m", 1)],
+    "descripcion": "Suelta una mina nuclear (NSM, solo romulanos)",
+}
+COMBOS["soltar_mina"] = {
+    "palabras": ["soltar mina", "suelten una mina", "suelten mina",
+                 "larguen una mina", "larguen minas", "tiren una mina",
+                 "tirar mina", "dejen una mina", "minas"],
+    "pasos": ["m"],
+    "descripcion": "Suelta una mina por la escotilla de atrás",
+}
+COMBOS["a_la_carga"] = {
+    "palabras": ["a la carga", "carguen", "al ataque",
+                 "cargar contra el enemigo", "embistan"],
+    "pasos": ["r", "`", "multiply", ("s", 8)],
+    "despues_repetir": (["z"], FUEGO_REPETIDO_VECES, FUEGO_REPETIDO_SEG),
+    "descripcion": ("Alerta roja, enemigo más cercano, lo sigue a toda "
+                    "máquina y arranca el fuego continuo"),
+}
+COMBOS["golpe_y_fuga"] = {
+    "palabras": ["ataque relampago", "golpe relampago", "fuego en retirada",
+                 "disparen en retirada", "disparar en retirada"],
+    "pasos": [("shift+z", 1), "m", ("s", 8)],
+    "cortar_repeticion": True,
+    "descripcion": ("Alpha strike, suelta una mina y se aleja a toda "
+                    "máquina (corta el fuego continuo)"),
+}
+# Sin "defensa" en las frases: es el nombre de un oficial.
+COMBOS["defensa_total"] = {
+    "palabras": ["proteccion total", "protejan la nave", "cubranse",
+                 "blindaje total", "todo a proteger"],
+    "pasos": ["f", "v", "c", "num8"],
+    "descripcion": ("ECM máximo, defensa puntual máxima, tractor defensivo "
+                    "máximo y refuerza el escudo frontal"),
+}
+COMBOS["misil_entrante"] = {
+    "palabras": ["misil entrante", "misiles entrantes", "torpedo entrante",
+                 "lancen un senuelo", "lancen el senuelo", "senuelo"],
+    "pasos": ["space", "v", "w"],
+    "descripcion": ("Apunta al misil más cercano, defensa puntual máxima y "
+                    "lanza un Wild Weasel (señuelo)"),
+}
+COMBOS["shuttle_suicida"] = {
+    "palabras": ["shuttle suicida", "lanzadera suicida", "shuttle kamikaze",
+                 "kamikaze"],
+    "pasos": ["`", "q"],
+    "descripcion": "Apunta al enemigo más cercano y lanza el shuttle suicida",
+}
+# Camuflado no se puede disparar, pero si minar (pag. 140).
+COMBOS["emboscada"] = {
+    "palabras": ["emboscada", "tender una emboscada", "preparen la emboscada",
+                 "camuflaje con mina", "camuflarse con mina"],
+    "pasos": ["x", "m"],
+    "cortar_repeticion": True,
+    "descripcion": ("Camuflaje y suelta una mina (corta el fuego continuo)"),
+}
+COMBOS["reconocimiento"] = {
+    "palabras": ["reconocimiento", "hagan reconocimiento", "explorar la zona",
+                 "lancen una sonda", "escaneo con sonda", "sonda"],
+    "pasos": ["i", "p"],
+    "descripcion": "Escaneo profundo y lanza una sonda",
 }
 
 
@@ -1202,10 +1272,10 @@ def iniciar_repeticion(pasos, veces, intervalo, pausa_entre_teclas):
     hilo.start()
 
 
-def detener_repeticion(avisar=True):
+def detener_repeticion(avisar=True, avisar_si_nada=True):
     parar, hilo = _repeticion["parar"], _repeticion["hilo"]
     if parar is None or hilo is None or not hilo.is_alive():
-        if avisar:
+        if avisar and avisar_si_nada:
             print("  [repetir] no habia nada repitiendose")
         return
     parar.set()
@@ -1376,14 +1446,17 @@ def ejecutar_accion(accion, pausa_entre_teclas=None, ya_enfocado=False,
         datos = COMBOS[nombre]
         print(f"  -> Combo '{nombre}': {datos['descripcion']}")
         if datos.get("cortar_repeticion"):
-            detener_repeticion()
-        elif datos.get("repetir"):
+            detener_repeticion(avisar_si_nada=not pasos)
+        if datos.get("repetir"):
             veces, intervalo = datos["repetir"]
             iniciar_repeticion(pasos, veces, intervalo, pausa_entre_teclas)
-        else:
+        elif pasos:
             with _LOCK_TECLAS:
                 for paso in pasos:
                     _presionar_paso(paso, pausa_entre_teclas)
+        if datos.get("despues_repetir"):
+            pasos_rep, veces, intervalo = datos["despues_repetir"]
+            iniciar_repeticion(pasos_rep, veces, intervalo, pausa_entre_teclas)
 
     elif tipo == "key":
         tecla = accion["key"]
