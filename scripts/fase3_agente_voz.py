@@ -38,6 +38,7 @@ COMO CORRERLO:
                                                    en fase2_voice_commands.py)
     python scripts/fase3_agente_voz.py --self-test (sin red, micro ni juego)
     python scripts/fase3_agente_voz.py --solo-compuerta (calibrar, sin gastar)
+    python scripts/fase3_agente_voz.py --sin-juego (voz real, teclas impresas)
 """
 
 import argparse
@@ -847,6 +848,9 @@ if __name__ == "__main__":
                     help="Numero de microfono (ver probar_microfono.py).")
     ap.add_argument("--mostrar-prompt", action="store_true",
                     help="Imprime el prompt que se manda a OpenAI y sale.")
+    ap.add_argument("--sin-juego", action="store_true",
+                    help="Voz de verdad, teclado simulado: imprime las teclas "
+                         "en vez de apretarlas (anda tambien en la Mac).")
     args = ap.parse_args()
     if args.mostrar_prompt:
         _simular_windows()  # no aprieta nada; asi corre tambien en la Mac
@@ -859,4 +863,9 @@ if __name__ == "__main__":
         _simular_windows()
         solo_compuerta(dispositivo=args.dispositivo)
     else:
+        if args.sin_juego:
+            _simular_windows()
+            import fase1_text_commands
+            fase1_text_commands.enfocar_ventana_juego = lambda: True
+            print("  [sin juego] las teclas se imprimen, no se aprietan")
         main(dispositivo=args.dispositivo)
