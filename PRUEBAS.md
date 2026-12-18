@@ -1169,17 +1169,17 @@ python scripts/fase3_agente_voz.py
 | "artillero, fuego" | `[handoff] computadora -> armas`, tecla `z` | ⬜ ok ⬜ falla |
 | (ya con Korak) "media máquina" | devuelve a la computadora y acelera | ⬜ ok ⬜ falla |
 | "computadora, alerta roja y media máquina" | `r` y después la velocidad, en orden | ⬜ ok ⬜ falla |
-| "computadora, ubicar enemigo" (11/12) | `r`, `u`, 8× `s`, `` ` ``, `*`: alerta roja, overload, toda máquina, enemigo más cercano y lo sigue | ⬜ ok ⬜ falla |
+| "computadora, ubicar enemigo" (11/12) | `r`, `u`, 8× `s`, `y`, `*`: alerta roja, overload, toda máquina, un enemigo y lo sigue | ⬜ ok ⬜ falla |
 | "computadora, repetir fuego" (11/12) | `z` cada 2 s, 10 veces; la consola cuenta `[repetir] n/10`. Otras órdenes andan mientras tanto | ⬜ ok ⬜ falla |
 | "computadora, alto el fuego" durante la repetición | `[repetir] cortado`, no dispara más | ⬜ ok ⬜ falla |
 | "computadora, preparar combate" (14/12), sin enemigos en el mapa | `r`, `k`, `u`, 4× `s`: alerta roja, escudos, overload, media máquina; no selecciona nada | ⬜ ok ⬜ falla |
-| "computadora, fijar objetivo" cuando aparecen | `` ` ``, `*`, `u`: enemigo más cercano, lo sigue, overload | ⬜ ok ⬜ falla |
+| "computadora, fijar objetivo" cuando aparecen | `y`, `*`, `u`: un enemigo, lo sigue, overload | ⬜ ok ⬜ falla |
 | "computadora, fuego al siguiente" con varias naves | `y`, `*`, `u`, `z`: siguiente enemigo, lo sigue, overload y dispara | ⬜ ok ⬜ falla |
-| "computadora, a la carga" (15/12) | `r`, `u`, `` ` ``, `*`, 8× `s`, después `[repetir] 1/10`...: carga y deja el fuego continuo | ⬜ ok ⬜ falla |
+| "computadora, a la carga" (15/12) | `r`, `u`, `y`, `*`, 8× `s`, después `[repetir] 1/10`...: carga y deja el fuego continuo | ⬜ ok ⬜ falla |
 | "computadora, ataque relámpago" durante el fuego continuo | corta la repetición, `u`, `Shift+Z`, `m`, 8× `s` | ⬜ ok ⬜ falla |
 | "computadora, protección total" | `f`, `v`, `c`, numpad 8 (¿refuerza el escudo de adelante?) | ⬜ ok ⬜ falla |
 | "computadora, misil entrante" con un misil en el mapa | espacio, `v`, `w`: apunta al misil, defensa puntual, señuelo | ⬜ ok ⬜ falla |
-| "computadora, shuttle suicida" | `` ` ``, `q` | ⬜ ok ⬜ falla |
+| "computadora, shuttle suicida" | `y`, `q` | ⬜ ok ⬜ falla |
 | "computadora, emboscada" | `x`, `m`, `u`: se camufla, suelta mina, overload (corta el fuego continuo) | ⬜ ok ⬜ falla |
 | "computadora, reconocimiento" | `i`, `p`: escaneo profundo y sonda | ⬜ ok ⬜ falla |
 | "computadora, suelten una mina" / "mina nuclear" (romulanos) | `m` / `Shift+M` | ⬜ ok ⬜ falla |

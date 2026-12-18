@@ -66,7 +66,7 @@ def generar_catalogo():
          "Seguir automaticamente a la nave/objetivo seleccionado"),
         ("siguiente_objetivo", fase1.NEXT_TARGET_WORDS, "t",
          "Ciclar al siguiente objetivo disponible"),
-        ("objetivo_mas_cercano", fase1.NEAREST_ENEMY_WORDS, "`",
+        ("objetivo_mas_cercano", fase1.NEAREST_ENEMY_WORDS, fase1.TECLA_ENEMIGO,
          "Seleccionar como objetivo al enemigo mas cercano"),
         ("siguiente_enemigo", fase1.NEXT_ENEMY_WORDS, "y",
          "Ciclar al siguiente enemigo, salteando unidades no hostiles"),

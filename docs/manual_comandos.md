@@ -81,7 +81,7 @@ Acelera a máxima velocidad (no gira la nave). Tecla: `S` × 8.
 
 ### Ir al mas cercano
 
-Selecciona el enemigo MAS CERCANO, pone rumbo hacia él y acelera a 3/4 de máquina. Tecla: `` ` `` (a la izquierda del 1), después `*` del teclado numérico, después `S` × 6.
+Selecciona un enemigo, pone rumbo hacia él y acelera a 3/4 de máquina. Tecla: `Y`, después `*` del teclado numérico, después `S` × 6.
 
 «vamos al enemigo mas cercano» · «al enemigo mas cercano» · «vamos por el mas cercano» · «atacar al mas cercano» · «ir al enemigo mas cercano» · «vayan al mas cercano» · «acercarse al enemigo mas cercano»
 
@@ -113,7 +113,7 @@ Ciclar al siguiente objetivo disponible. Tecla: `T`.
 
 ### Objetivo mas cercano
 
-Seleccionar como objetivo al enemigo mas cercano. Tecla: `` ` `` (a la izquierda del 1).
+Seleccionar como objetivo al enemigo mas cercano. Tecla: `Y`.
 
 «objetivo mas cercano» · «enemigo mas cercano» · «apunten al mas cercano» · «target mas cercano» · «blanco mas cercano» · «marca al mas cercano» · «apunta al mas cercano»
 
@@ -215,13 +215,13 @@ Pone las armas pesadas en overload: mas daño, alcance maximo 8. Tecla: `U`.
 
 ### Ubicar enemigo
 
-Alerta roja, armas en overload, toda máquina, selecciona el enemigo más cercano y lo sigue. Tecla: `R`, después `U`, después `S` × 8, después `` ` `` (a la izquierda del 1), después `*` del teclado numérico.
+Alerta roja, armas en overload, toda máquina, selecciona un enemigo y lo sigue. Tecla: `R`, después `U`, después `S` × 8, después `Y`, después `*` del teclado numérico.
 
 «ubicar enemigo» · «ubicar al enemigo» · «ubicar el enemigo» · «ubiquen al enemigo» · «ubiquen el enemigo» · «ubiquen enemigo»
 
 ### Fijar objetivo
 
-Selecciona el enemigo más cercano, lo sigue y pone las armas en overload. Tecla: `` ` `` (a la izquierda del 1), después `*` del teclado numérico, después `U`.
+Selecciona un enemigo, lo sigue y pone las armas en overload. Tecla: `Y`, después `*` del teclado numérico, después `U`.
 
 «fijar objetivo» · «fijen objetivo» · «fijar el objetivo» · «fijen el objetivo» · «fijar blanco» · «fijen el blanco» · «fijar enemigo» · «fijen al enemigo» · «marcar enemigo» · «enganchar enemigo» · «enganchen al enemigo»
 
@@ -257,7 +257,7 @@ Suelta una mina por la escotilla de atrás. Tecla: `M`.
 
 ### A la carga
 
-Alerta roja, armas en overload, enemigo más cercano, lo sigue a toda máquina y arranca el fuego continuo. Tecla: `R`, después `U`, después `` ` `` (a la izquierda del 1), después `*` del teclado numérico, después `S` × 8, y deja `Z` cada 2 s, 10 veces.
+Alerta roja, armas en overload, selecciona un enemigo, lo sigue a toda máquina y arranca el fuego continuo. Tecla: `R`, después `U`, después `Y`, después `*` del teclado numérico, después `S` × 8, y deja `Z` cada 2 s, 10 veces.
 
 «a la carga» · «carguen» · «al ataque» · «cargar contra el enemigo» · «embistan»
 
@@ -269,7 +269,7 @@ Armas en overload, alpha strike, suelta una mina y se aleja a toda máquina (cor
 
 ### Shuttle suicida
 
-Apunta al enemigo más cercano y lanza el shuttle suicida. Tecla: `` ` `` (a la izquierda del 1), después `Q`.
+Apunta a un enemigo y lanza el shuttle suicida. Tecla: `Y`, después `Q`.
 
 «shuttle suicida» · «lanzadera suicida» · «shuttle kamikaze» · «kamikaze»
 

@@ -592,6 +592,10 @@ PREV_TARGET_WORDS = ["objetivo anterior", "volver al objetivo anterior",
 PREV_ENEMY_WORDS = ["enemigo anterior", "volver al enemigo anterior"]
 
 # Target al enemigo mas cercano (backtick `)
+# Target Nearest Enemy (`) no llega al juego desde pydirectinput (18/12: ni
+# suelta ni en combos); la Y (Target Enemy) si, asi que se usa en su lugar.
+TECLA_ENEMIGO = "y"
+
 NEAREST_ENEMY_WORDS = ["objetivo mas cercano", "enemigo mas cercano",
                        "apunten al mas cercano", "target mas cercano",
                        "blanco mas cercano", "marca al mas cercano",
@@ -743,12 +747,12 @@ COMBOS = {
     "ir_al_mas_cercano": {
         "palabras": IR_AL_CERCANO_WORDS,
         "pasos": [
-            "`",          # Target Nearest Enemy: selecciona el mas cercano
+            TECLA_ENEMIGO,  # selecciona un enemigo
             "multiply",   # Follow Target: vira la nave hacia el objetivo
             ("s", 6),     # acelerar a ~3/4 de maquina para acercarse
         ],
-        "descripcion": ("Selecciona el enemigo MAS CERCANO, pone rumbo hacia "
-                        "él y acelera a 3/4 de máquina"),
+        "descripcion": ("Selecciona un enemigo, pone rumbo hacia él y "
+                        "acelera a 3/4 de máquina"),
     },
 
     # "busca un enemigo" (el proximo del ciclo - el juego no tiene target
@@ -800,10 +804,10 @@ COMBOS["ubicar_enemigo"] = {
     "pasos": (["r"]                                    # alerta roja
               + _OVERLOAD
               + [("s", 8),                             # toda maquina
-                 "`",                                  # enemigo mas cercano
+                 TECLA_ENEMIGO,                        # selecciona enemigo
                  "multiply"]),                         # seguirlo
     "descripcion": ("Alerta roja, armas en overload, toda máquina, "
-                    "selecciona el enemigo más cercano y lo sigue"),
+                    "selecciona un enemigo y lo sigue"),
 }
 
 # El combate en tres tandas: ubicar_enemigo hace todo junto y, si los enemigos
@@ -830,9 +834,9 @@ FIJAR_OBJETIVO_WORDS = ["fijar objetivo", "fijen objetivo", "fijar el objetivo",
                         "enganchar enemigo", "enganchen al enemigo"]
 COMBOS["fijar_objetivo"] = {
     "palabras": FIJAR_OBJETIVO_WORDS,
-    "pasos": ["`",                                     # enemigo mas cercano
+    "pasos": [TECLA_ENEMIGO,                           # selecciona enemigo
               "multiply"] + _OVERLOAD,                 # seguirlo
-    "descripcion": ("Selecciona el enemigo más cercano, lo sigue y pone las "
+    "descripcion": ("Selecciona un enemigo, lo sigue y pone las "
                     "armas en overload"),
 }
 
@@ -897,9 +901,9 @@ COMBOS["soltar_mina"] = {
 COMBOS["a_la_carga"] = {
     "palabras": ["a la carga", "carguen", "al ataque",
                  "cargar contra el enemigo", "embistan"],
-    "pasos": ["r"] + _OVERLOAD + ["`", "multiply", ("s", 8)],
+    "pasos": ["r"] + _OVERLOAD + [TECLA_ENEMIGO, "multiply", ("s", 8)],
     "despues_repetir": (["z"], FUEGO_REPETIDO_VECES, FUEGO_REPETIDO_SEG),
-    "descripcion": ("Alerta roja, armas en overload, enemigo más cercano, lo "
+    "descripcion": ("Alerta roja, armas en overload, selecciona un enemigo, lo "
                     "sigue a toda máquina y arranca el fuego continuo"),
 }
 COMBOS["golpe_y_fuga"] = {
@@ -928,8 +932,8 @@ COMBOS["misil_entrante"] = {
 COMBOS["shuttle_suicida"] = {
     "palabras": ["shuttle suicida", "lanzadera suicida", "shuttle kamikaze",
                  "kamikaze"],
-    "pasos": ["`", "q"],
-    "descripcion": "Apunta al enemigo más cercano y lanza el shuttle suicida",
+    "pasos": [TECLA_ENEMIGO, "q"],
+    "descripcion": "Apunta a un enemigo y lanza el shuttle suicida",
 }
 # Camuflado no se puede disparar, pero si minar (pag. 140).
 COMBOS["emboscada"] = {
@@ -967,7 +971,7 @@ def listar_comandos():
     print("\nARMAS:")
     print("  'disparar' / 'fuego' / 'abran fuego'         -> disparo simple")
     print("  'alpha strike' / 'fuego a discrecion'        -> disparar todo")
-    print("  'objetivo mas cercano'                       -> target al enemigo mas cercano")
+    print("  'objetivo mas cercano'                       -> target a un enemigo (Y)")
     print("  'siguiente objetivo' / 'cambiar de blanco'   -> ciclar target (todos)")
     print("  'siguiente enemigo' / 'otro enemigo'         -> ciclar SOLO enemigos")
     print("  'objetivo anterior' / 'enemigo anterior'     -> ciclar hacia atras")
@@ -1132,9 +1136,8 @@ def parsear_comando(texto):
     if any(contiene_frase(t, w) for w in NEXT_TARGET_WORDS):
         return {"action": "key", "key": "t", "raw": texto}
 
-    # Target al enemigo mas cercano (backtick)
     if any(contiene_frase(t, w) for w in NEAREST_ENEMY_WORDS):
-        return {"action": "key", "key": "`", "raw": texto}
+        return {"action": "key", "key": TECLA_ENEMIGO, "raw": texto}
 
     # Velocidad con numero explicito: "velocidad al 70 por ciento" / "70%"
     m = re.search(r'(\d+)\s*(por ciento|%)', t)
