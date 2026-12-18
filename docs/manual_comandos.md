@@ -223,7 +223,7 @@ Alerta roja, armas en overload, toda máquina, selecciona un enemigo y lo sigue.
 
 Selecciona un enemigo, lo sigue y pone las armas en overload. Tecla: `Y`, después `*` del teclado numérico, después `U`.
 
-«fijar objetivo» · «fijen objetivo» · «fijar el objetivo» · «fijen el objetivo» · «fijar blanco» · «fijen el blanco» · «fijar enemigo» · «fijen al enemigo» · «marcar enemigo» · «enganchar enemigo» · «enganchen al enemigo»
+«fijar objetivo» · «fijen objetivo» · «fijar el objetivo» · «fijen el objetivo» · «fijar blanco» · «fijen el blanco» · «fijar enemigo» · «fijen al enemigo» · «marcar enemigo» · «enganchar enemigo» · «enganchen al enemigo» · «objetivo a la vista» · «enemigo a la vista» · «blanco a la vista»
 
 ### Cambiar y disparar
 

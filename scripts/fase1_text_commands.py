@@ -831,7 +831,9 @@ COMBOS["preparar_combate"] = {
 FIJAR_OBJETIVO_WORDS = ["fijar objetivo", "fijen objetivo", "fijar el objetivo",
                         "fijen el objetivo", "fijar blanco", "fijen el blanco",
                         "fijar enemigo", "fijen al enemigo", "marcar enemigo",
-                        "enganchar enemigo", "enganchen al enemigo"]
+                        "enganchar enemigo", "enganchen al enemigo",
+                        "objetivo a la vista", "enemigo a la vista",
+                        "blanco a la vista"]
 COMBOS["fijar_objetivo"] = {
     "palabras": FIJAR_OBJETIVO_WORDS,
     "pasos": [TECLA_ENEMIGO,                           # selecciona enemigo
