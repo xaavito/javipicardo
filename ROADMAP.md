@@ -1,8 +1,8 @@
 # Roadmap / Bitácora — SFC Voice Commander
 
 Documento vivo para ir marcando qué se probó, qué funcionó, qué no, y las próximas
-acciones. Se actualiza a medida que avanzamos. Ver `README.md` para la teoría y
-arquitectura completa, y `docs/hotkeys_sfc2.md` para la lista de hotkeys del juego.
+acciones. Se actualiza a medida que avanzamos. Ver `README.md` para el índice,
+`docs/arquitectura.md` para la arquitectura actual, y `docs/hotkeys_sfc2.md` para la lista de hotkeys del juego.
 
 ✅ Para **lo que hay que probar en la máquina Windows**, ver **`PRUEBAS.md`**:
 checklist numerado y priorizado, con lugar para anotar cada medición. Ese es el
